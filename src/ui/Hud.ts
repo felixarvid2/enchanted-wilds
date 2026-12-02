@@ -395,6 +395,11 @@ export class Hud {
       const k = Math.max(Math.abs(x) / margin, Math.abs(vy) / (margin - 0.08), 1e-4);
       x /= k; vy /= k;
       if (behind && Math.abs(x) < 0.2) x = x < 0 ? -0.2 : 0.2;
+      // Keep the edge marker out of the bottom HUD bar (abilities/potions): slide it to a side edge.
+      if (vy < -0.55) {
+        vy = -0.55;
+        x = (x < 0 ? -1 : 1) * margin;
+      }
     }
     on = on && !behind;
     this.objEl.hidden = false;

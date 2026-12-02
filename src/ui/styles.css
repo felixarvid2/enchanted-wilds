@@ -388,7 +388,7 @@ kbd.wide { padding-left: .8em; padding-right: .8em; }
 #ui-root .ficon svg { position: absolute; left: 11%; top: 11%; width: 78%; height: 78%; }
 .ficon::after { content: ''; position: absolute; left: -10%; top: -30%; width: 120%; height: 55%; border-radius: 50%; background: linear-gradient(rgba(255, 255, 255, .13), transparent); pointer-events: none; }
 .ficon.lg { width: 4.8em; flex: none; }
-.ficon.xs { display: inline-block; width: 1.9em; height: 1.9em; aspect-ratio: auto; vertical-align: -.5em; border-width: .1em; }
+.ficon.xs { display: inline-block; width: 2.2em; height: 2.2em; aspect-ratio: auto; vertical-align: -.5em; border-width: .1em; }
 
 /* inventory */
 .inv { display: grid; grid-template-columns: 17em minmax(0, 1fr) 19em; gap: 1.1em; width: 100%; min-height: 0; flex: 1; }

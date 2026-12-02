@@ -171,7 +171,11 @@ export class Game implements GameApi {
     SaveSystem.newGame();
     this.applyState();
     this.quests.startQuest('main_1');
-    this.startPlaying();
+    // Show the controls guide first; pointer lock is requested when the player closes it.
+    this.started = true;
+    this.panel = null;
+    this.dialogue = null;
+    this.setMode('playing');
     this.openPanel('controls');
     this.save();
   }
