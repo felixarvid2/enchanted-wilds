@@ -754,3 +754,6 @@ export function createFlames(ctx: Ctx, spots: { p: V3; s: number; color?: THREE.
   return { mesh, update };
 }
 const _up = new THREE.Vector3(0, 1, 0);
+
+/** Yaw (rotation.y) that makes local +Z point from (x,z) towards (tx,tz). */
+export const faceTo = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z);

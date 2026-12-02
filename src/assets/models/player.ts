@@ -216,7 +216,7 @@ function solve(T: Pose, p: CharacterPose): { rate: number; spin: number; roll: n
       const kneel = ease.out(seg(t, 0, 0.4)); const fall = ease.in(seg(t, 0.4, 0.95));
       T.tLx = -0.3 * kneel; T.kLx = 1.5 * kneel; T.tRx = 0.2 * kneel; T.kRx = 1.7 * kneel; T.rootY = -0.42 * kneel * (1 - fall);
       T.spineX = -0.1 * kneel; T.headX = 0.5 * kneel * (1 - fall) + 0.1 * fall; T.chestX = 0.2 * kneel * (1 - fall);
-      T.sLz = (0.15 + 0.9 * fall); T.sRz = -(0.15 + 0.9 * fall); T.sLx = 0.1; armR(T, 0.1, -0.2, 0.9);
+      T.sLz = (0.15 + 0.9 * fall); T.sRz = -(0.15 + 0.9 * fall); T.sLx = 0.1; armR(T, 0.1, -0.2, 1.5);
       T.bodyRX = -Math.PI / 2 * fall; T.bodyY = -0.7 * fall; T.capeX = 0.2;
       rate = 14;
       break;

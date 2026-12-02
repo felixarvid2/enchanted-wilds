@@ -284,3 +284,26 @@ export function mossStrands(n = 6, len = 2.4, seed = 1): THREE.BufferGeometry {
   }
   return B.build();
 }
+
+export function sunflower(): THREE.BufferGeometry {
+  const B = new Builder(81);
+  B.cyl(0.035, 0.06, 1.7, 5, ['#2a6a28', '#5aa83a']);
+  B.cone(0.3, 0.12, 4, '#3a8a30', [0.18, 0.7, 0], [0, 0, -1.1], false);
+  B.cone(0.26, 0.1, 4, '#3a8a30', [-0.16, 1.05, 0], [0, 0, 1.1], false);
+  B.add(new THREE.CylinderGeometry(0.44, 0.44, 0.07, 12), '#f4b814', [0, 1.78, 0.04], [Math.PI / 2 - 0.5, 0, 0], 1, true);
+  B.add(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 12), '#ffd83a', [0, 1.78, 0.045], [Math.PI / 2 - 0.5, 0.26, 0], 1, true);
+  B.add(new THREE.CylinderGeometry(0.2, 0.2, 0.11, 8), '#5a3a1a', [0, 1.78, 0.07], [Math.PI / 2 - 0.5, 0, 0]);
+  return B.build();
+}
+
+export function wheat(h = 1.0): THREE.BufferGeometry {
+  const B = new Builder(82);
+  B.jitter = 0.1;
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.26;
+    const hh = h * (0.85 + hash2(i, 2) * 0.3);
+    B.cyl(0.012, 0.022, hh, 3, ['#9a8a38', '#d8c060'], [Math.cos(a) * 0.1, 0, Math.sin(a) * 0.1], [Math.sin(a) * 0.14, 0, Math.cos(a) * 0.14], true);
+    B.cone(0.05, 0.22, 4, ['#d8a838', '#f4d870'], [Math.cos(a) * 0.1 + Math.sin(a) * 0.14 * hh, hh - 0.08, Math.sin(a) * 0.1 + Math.cos(a) * 0.14 * hh], [Math.sin(a) * 0.14, 0, Math.cos(a) * 0.14], true);
+  }
+  return B.build();
+}

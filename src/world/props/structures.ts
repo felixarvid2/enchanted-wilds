@@ -244,7 +244,8 @@ export function cottage(wallCol: string, roofCol: [string, string], w = 5.4, d =
   const solid = cached(key + 's', () => {
     const B = new Builder(seed);
     const wh = 2.5 * floors;
-    B.box(w, 0.5, d, STONE_DARK, V(0, -0.2, 0)); // plinth
+    B.box(w + 0.2, 1.6, d + 0.2, STONE_DARK, V(0, -1.3, 0)); // plinth reaching below slopes
+    B.box(w + 0.2, 0.5, d + 0.2, STONE_DARK, V(0, -0.2, 0));
     B.box(w, wh, d, [wallCol, wallCol], V(0, 0.3, 0));
     // timber frame
     const frame = WOOD_DARK;
@@ -486,4 +487,125 @@ export function boardwalk(len: number, width = 2.6, deckH = 0.9, seed = 1): THRE
     }
     return B.build();
   });
+}
+
+export function anvil(): THREE.BufferGeometry {
+  return cached('anvil', () => {
+    const B = new Builder(71);
+    B.box(0.7, 0.55, 0.7, WOOD_DARK);
+    B.box(0.5, 0.2, 0.3, '#34343c', V(0, 0.55, 0));
+    B.box(0.95, 0.22, 0.34, '#44444e', V(0, 0.72, 0));
+    B.cone(0.17, 0.4, 4, '#44444e', V(0.62, 0.78, 0), [0, 0, -Math.PI / 2]);
+    return B.build();
+  });
+}
+
+/** Open-fronted smithy (front faces +Z). Forge glow separate. */
+export function smithy(): { solid: THREE.BufferGeometry; glow: THREE.BufferGeometry } {
+  const solid = cached('smithyS', () => {
+    const B = new Builder(72);
+    const w = 7.4;
+    const d = 6;
+    B.box(w + 0.2, 1.4, d + 0.2, STONE_DARK, V(0, -1.2, 0));
+    B.box(w, 0.25, d, STONE, V(0, 0.0, 0));
+    B.box(w, 3.2, 0.5, ['#8a7a6a', '#b8a890'], V(0, 0.2, -d / 2 + 0.25));
+    B.box(0.5, 3.2, d, ['#8a7a6a', '#b8a890'], V(-w / 2 + 0.25, 0.2, 0));
+    for (const sx of [1]) B.box(0.4, 3.2, 0.4, WOOD_DARK, V(sx * (w / 2 - 0.2), 0.2, d / 2 - 0.2));
+    B.box(0.4, 3.2, 0.4, WOOD_DARK, V(-w / 2 + 0.2, 0.2, d / 2 - 0.2));
+    // sloped roof
+    B.box(w + 1.2, 0.25, d + 1.4, ['#5a3a2a', '#8a5a3a'], V(0, 3.55, 0.1), [0.0, 0, -0.18]);
+    // stone forge + chimney
+    B.box(2.0, 1.1, 1.3, STONE, V(-w / 2 + 1.6, 0.2, -d / 2 + 1.1));
+    B.box(1.1, 4.4, 1.0, STONE, V(-w / 2 + 1.6, 0.2, -d / 2 + 0.9));
+    B.box(1.3, 0.3, 1.2, STONE_DARK, V(-w / 2 + 1.6, 4.6, -d / 2 + 0.9));
+    // bellows, quench barrel, weapon rack
+    B.cyl(0.5, 0.45, 0.8, 8, '#4a3a2e', V(1.2, 0.2, -d / 2 + 1.0));
+    B.cyl(0.42, 0.42, 0.05, 8, '#2a4a6a', V(1.2, 1.0, -d / 2 + 1.0));
+    B.box(2.2, 0.08, 0.4, WOOD, V(w / 2 - 1.6, 1.4, -d / 2 + 0.7));
+    for (let i = 0; i < 4; i++) B.box(0.07, 1.3, 0.04, '#c8ccd8', V(w / 2 - 2.4 + i * 0.5, 1.5, -d / 2 + 0.9), [0, 0, (i - 1.5) * 0.1]);
+    return B.build();
+  });
+  const glow = cached('smithyG', () => {
+    const B = new Builder(73);
+    B.glowNext = 2.2;
+    B.box(1.1, 0.5, 0.15, ['#ff6a1a', '#ffc040'], V(-7.4 / 2 + 1.6, 0.7, -6 / 2 + 1.75));
+    return B.build();
+  });
+  return { solid, glow };
+}
+
+export function barn(): THREE.BufferGeometry {
+  return cached('barn', () => {
+    const B = new Builder(74);
+    const w = 9;
+    const d = 12;
+    const h = 4.4;
+    B.box(w + 0.3, 1.6, d + 0.3, STONE_DARK, V(0, -1.3, 0));
+    B.box(w, h, d, ['#a8362a', '#c8503a'], V(0, 0.2, 0));
+    gable(B, w, 3.4, d - 0.1, ['#a8362a', '#c8503a'], V(0, h + 0.2, 0));
+    gableRoof(B, w, d, 3.4, 0.3, ['#4a3a38', '#6a5a58'], V(0, h + 0.2, 0), 0.6);
+    // big doors with white trim
+    B.box(3.6, 3.6, 0.2, '#7a2a20', V(0, 0.2, d / 2 + 0.05));
+    B.box(0.2, 3.7, 0.25, '#f2ecdc', V(0, 0.2, d / 2 + 0.1));
+    B.box(3.8, 0.2, 0.25, '#f2ecdc', V(0, 3.8, d / 2 + 0.1));
+    for (const s of [-1, 1]) B.box(0.18, 3.7, 0.25, '#f2ecdc', V(s * 1.9, 0.2, d / 2 + 0.1));
+    B.box(1.4, 1.4, 0.2, '#f2ecdc', V(0, h + 1.1, d / 2 + 0.08));
+    B.box(1.1, 1.1, 0.2, '#4a2a1a', V(0, h + 1.25, d / 2 + 0.12));
+    return B.build();
+  });
+}
+
+export function hayBale(): THREE.BufferGeometry {
+  return cached('hay', () => new Builder(75).cyl(0.6, 0.6, 0.9, 10, ['#c8a438', '#e8cc60'], V(0, 0.6, 0), [0, 0, Math.PI / 2]).cyl(0.61, 0.61, 0.06, 10, '#8a6a2a', V(0, 0.6, 0), [0, 0, Math.PI / 2]).build());
+}
+
+export function scarecrow(): THREE.BufferGeometry {
+  return cached('scarecrow', () => {
+    const B = new Builder(76);
+    B.cyl(0.07, 0.08, 2.4, 5, WOOD_DARK);
+    B.cyl(0.06, 0.06, 1.8, 5, WOOD_DARK, V(0, 1.7, 0), [0, 0, Math.PI / 2]);
+    B.cone(0.5, 1.1, 6, ['#6a4a8a', '#a07ac8'], V(0, 0.9, 0.0));
+    B.sphere(0.28, 1, '#e8d090', V(0, 2.55, 0));
+    B.cone(0.55, 0.4, 8, '#7a5a30', V(0, 2.7, 0));
+    B.cyl(0.55, 0.55, 0.05, 8, '#7a5a30', V(0, 2.68, 0));
+    for (const s of [-1, 1]) B.cone(0.12, 0.5, 4, '#e8c850', V(s * 0.95, 1.55, 0), [0, 0, s * 0.3 + Math.PI]);
+    return B.build();
+  });
+}
+
+/** Ruined round watchtower shell (open doorway towards +Z local). Colliders are placed by the caller. */
+export function towerRuin(r = 4.6, seed = 9): { solid: THREE.BufferGeometry; glow: THREE.BufferGeometry } {
+  const solid = cached(`truin${r}${seed}`, () => {
+    const B = new Builder(seed);
+    const n = 14;
+    const col: [string, string] = ['#8a8494', '#c0bac8'];
+    B.cyl(r + 0.8, r + 1.2, 0.8, 14, STONE_DARK, V(0, -0.5, 0));
+    B.cyl(r - 0.2, r - 0.2, 0.12, 14, '#6a6674', V(0, 0.2, 0)); // floor
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU;
+      // doorway on +Z (angle PI/2 in XZ since z = sin)
+      const dz = Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2));
+      if (Math.abs(dz) < 0.3) continue;
+      const hh = 5.5 + hash2(seed, i) * 5.5 - (Math.abs(dz) < 0.6 ? 3.5 : 0);
+      B.box(2.2, hh, 1.2, i % 2 ? col : ['#7a7486', '#b0aab8'], V(Math.cos(a) * r, 0.2, Math.sin(a) * r), [0, -a + Math.PI / 2, 0]);
+      if (hash2(seed, i + 5) > 0.5) B.box(2.2, 0.9, 1.5, STONE, V(Math.cos(a) * r, 0.2 + hh, Math.sin(a) * r), [0, -a + Math.PI / 2, 0]);
+    }
+    // door lintel stubs
+    for (const s of [-1, 1]) B.box(1.2, 5.5, 1.4, STONE, V(s * 2.4, 0.2, r), [0, 0, 0]);
+    // fallen blocks + moss
+    for (let i = 0; i < 6; i++) {
+      const a = hash2(seed, i + 30) * TAU;
+      B.box(1.0 + hash2(i, 4), 0.6, 0.8, STONE, V(Math.cos(a) * (r + 2.2), 0, Math.sin(a) * (r + 2.2)), [hash2(i, 2) * 0.3, hash2(i, 1) * 3, hash2(i, 3) * 0.3]);
+    }
+    B.blob(1.4, MOSS, V(0, 6, -r), V(1.5, 0.5, 1), 0.3, 1, 3);
+    B.blob(1.0, MOSS, V(r, 4, 0), V(1, 0.5, 1.4), 0.3, 1, 4);
+    return B.build();
+  });
+  const glow = cached(`truinG${r}${seed}`, () => {
+    const B = new Builder(seed + 1);
+    B.glowNext = 1.6;
+    B.cyl(0.9, 0.9, 0.05, 8, ['#8ae8ff', '#e0ffff'], V(0, 0.3, 0));
+    return B.build();
+  });
+  return { solid, glow };
 }

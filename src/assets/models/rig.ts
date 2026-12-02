@@ -132,7 +132,7 @@ export function latheMesh(key: string, pts: [number, number][], mat: THREE.Mater
 }
 
 /** Per-model standard material (models tint/flash their own materials, so they are not shared across instances). */
-export function mat(color: string | number, rough = 0.8, metal = 0, extra: Partial<THREE.MeshStandardMaterialParameters> = {}): THREE.MeshStandardMaterial {
+export function mat(color: THREE.ColorRepresentation, rough = 0.8, metal = 0, extra: Partial<THREE.MeshStandardMaterialParameters> = {}): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
 }
 
