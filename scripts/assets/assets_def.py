@@ -75,7 +75,7 @@ ASSETS['treasure_chest'] = dict(
         ('d3', 'contour', 'lid', 'barrel-vault lid profile', 'lid-dome'), ('d4', 'gloss', 'lock', 'polished brass lock plate', 'lock-sheen'),
         ('d5', 'scratch', 'bands', 'worn iron strap edges', 'iron-edge-wear'), ('d6', 'groove', 'lock', 'dark keyhole slot', 'keyhole'),
     ],
-    integration=dict(factory='src/assets/models/chest.ts', generated='src/assets/generated/treasureChest.ts', refinement='barrel-vault lid, tiered materials (wood/iron/royal), rivets, hinge pivot group `lid`'),
+    integration=dict(factory='src/assets/models/chest.ts', generated='src/assets/generated/treasure_chest.ts', refinement='barrel-vault lid, tiered materials (wood/iron/royal), rivets, hinge pivot group `lid`'),
 )
 
 

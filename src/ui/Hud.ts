@@ -343,9 +343,8 @@ export class Hud {
     if (this.bossEl.hidden || this.last.boss !== b.id) {
       this.bossEl.hidden = false;
       this.last.boss = b.id;
-      this.bossBase = b.phase;
+      this.bossBase = 1;
       this.bossName.innerHTML = `<b>${esc(b.name)}</b> <span>${esc(b.title)}</span>`;
-      this.bossPips.innerHTML = '<i></i><i></i><i></i>';
       this.last.ph = -1; this.last.bossHp = -1;
     }
     const hp = Math.max(0, Math.round(b.hp));
@@ -357,8 +356,8 @@ export class Hud {
     }
     if (b.phase !== this.last.ph) {
       this.last.ph = b.phase;
-      const filled = Math.max(1, Math.min(3, b.phase - this.bossBase + 1));
-      [...this.bossPips.children].forEach((c, i) => c.classList.toggle('on', i < filled));
+      const total = Math.max(2, b.phase);
+      this.bossPips.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < b.phase ? 'on' : ''}"></i>`).join('');
     }
   }
 

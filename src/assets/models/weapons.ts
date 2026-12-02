@@ -75,11 +75,11 @@ function sword(id: string): THREE.Group {
     }
     case 'iron_sword': {
       addGrip(g, 0.2, 0.019, '#6e4628');
-      const steel = std('steel', '#c9d3dd', 0.28, 0.9);
-      const bronze = std('bronze', '#b08040', 0.4, 0.8);
+      const steel = std('steel', '#c9d3dd', 0.28, 0.45);
+      const bronze = std('bronze', '#b08040', 0.4, 0.45);
       guard(g, 0.26, 0.115, bronze, bronze);
       blade(bladeGeo('iron', 0.88, 0.075, 0.016, 0.14), steel, 0.125);
-      g.add(mesh(boxGeo(), std('steelFuller', '#8d99a8', 0.35, 0.9), 0.012, 0.6, 0.02, 0, 0.5, 0, false));
+      g.add(mesh(boxGeo(), std('steelFuller', '#8d99a8', 0.35, 0.45), 0.012, 0.6, 0.02, 0, 0.5, 0, false));
       g.add(mesh(sphereGeo(), bronze, 0.06, 0.06, 0.06, 0, -0.115, 0));
       // leaf motif on the guard ("Ironleaf")
       g.add(mesh(sphereGeo(), std('leafGreen', '#4aa04a', 0.5, 0.2), 0.045, 0.07, 0.02, 0, 0.14, 0.03));
@@ -111,7 +111,7 @@ function sword(id: string): THREE.Group {
     }
     case 'crystal_blade': {
       addGrip(g, 0.2, 0.019, '#2a2f55');
-      const silver = std('crystalSilver', '#cfd8ff', 0.25, 0.85);
+      const silver = std('crystalSilver', '#cfd8ff', 0.25, 0.45);
       const cryst = shared('crystalBlade', () => new THREE.MeshPhysicalMaterial({
         color: '#8fd3ff', roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.78, emissive: '#3aa0ff', emissiveIntensity: 0.55,
         clearcoat: 1, clearcoatRoughness: 0.1, flatShading: true,
@@ -140,7 +140,7 @@ function sword(id: string): THREE.Group {
     }
     case 'sunfire_blade': {
       addGrip(g, 0.2, 0.019, '#5a1c10');
-      const gold = std('sunGold', '#ffc24a', 0.25, 0.95, { emissive: '#ff8a1a', emissiveIntensity: 0.35 });
+      const gold = std('sunGold', '#ffc24a', 0.25, 0.45, { emissive: '#ff8a1a', emissiveIntensity: 0.35 });
       const flame = std('sunFlame', '#ffb347', 0.4, 0, { emissive: '#ff7a10', emissiveIntensity: 1.8, transparent: true, opacity: 0.9 });
       const hot = std('sunHot', '#fff2b0', 0.4, 0, { emissive: '#ffe070', emissiveIntensity: 2.2 });
       guard(g, 0.28, 0.115, gold, flame, 0.03);

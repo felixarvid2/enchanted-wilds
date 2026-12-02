@@ -38,6 +38,7 @@ export class UI {
       const t = (e.target as HTMLElement).closest('button') as HTMLElement | null;
       if (!t || t.dataset.nosfx || (t as HTMLButtonElement).disabled) return;
       if (performance.now() - this.lastSfx > 40) sfx('click');
+      if (t.tagName === 'BUTTON') t.blur();
     });
     // Never let right-click open the browser menu over the UI.
     this.root.addEventListener('contextmenu', (e) => e.preventDefault());

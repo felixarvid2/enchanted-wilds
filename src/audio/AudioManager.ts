@@ -10,9 +10,9 @@ import { Ambience } from './ambience';
 import { Music } from './music';
 import { type Bus, SFX, createNoise, createReverb, sweep } from './sfx';
 
-const MAX_VOICES = 14;
+const MAX_VOICES = 12;
 /** Music sits well below effects: the music bus is trimmed on top of the musicVolume setting. */
-const MUSIC_TRIM = 0.6;
+const MUSIC_TRIM = 1.6;
 const AMBIENCE_TRIM = 0.6;
 const CAST_SOUNDS = new Set(['bolt', 'whirlwind', 'nova', 'bloom']);
 const REGION_IDS: readonly RegionId[] = ['forest', 'plains', 'valley', 'swamp', 'castle'];

@@ -92,7 +92,7 @@ export function cachedGeo(key: string, make: () => THREE.BufferGeometry): THREE.
   return g;
 }
 
-export const sphereGeo = (): THREE.BufferGeometry => cachedGeo('sphere', () => new THREE.SphereGeometry(0.5, 16, 12));
+export const sphereGeo = (): THREE.BufferGeometry => cachedGeo('sphere', () => new THREE.SphereGeometry(0.5, 12, 9));
 export const lowSphereGeo = (): THREE.BufferGeometry => cachedGeo('lowSphere', () => new THREE.SphereGeometry(0.5, 10, 8));
 export const boxGeo = (): THREE.BufferGeometry => cachedGeo('box', () => new THREE.BoxGeometry(1, 1, 1));
 export const cylGeo = (): THREE.BufferGeometry => cachedGeo('cyl', () => new THREE.CylinderGeometry(0.5, 0.5, 1, 14, 1));
