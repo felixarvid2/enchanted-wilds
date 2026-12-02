@@ -1,5 +1,6 @@
 import { REGIONS, WORLD_HALF_SIZE, type RegionId } from '../core/types';
 import { fbm, smoothstep, clamp } from '../core/noise';
+import { STREAMS, distToPolyline } from './regions/layout';
 
 /**
  * Analytic terrain description: height, walkable mask, region lookup and water level.
@@ -24,6 +25,70 @@ export const GATES = {
 
 const REGION_LIST = Object.values(REGIONS);
 
+/** Extra playable pockets so every placed POI (arenas, hidden spots, tower) is reachable: [x, z, radius]. */
+const POCKETS: [number, number, number][] = [
+  [-70, -45, 24], // old watchtower
+  [92, -55, 14], // hidden treasure
+  [358, -10, 30], // colossus arena
+  [-358, -10, 30], // mire queen arena
+];
+/** Narrow trails to the pockets above. */
+const EXTRA_TRAILS: { from: [number, number]; to: [number, number]; width: number }[] = [
+  { from: [-40, -5], to: [-70, -45], width: 9 },
+  { from: [66, -26], to: [92, -55], width: 7 },
+  { from: [300, -10], to: [345, -10], width: 14 },
+  { from: [-300, -10], to: [-345, -10], width: 14 },
+];
+
+/**
+ * Flattened zones (boss arenas, camps, village, castle...). Height blends to `h`
+ * (or the natural height at the centre, raised to at least `minH` so it stays above water).
+ */
+interface Zone {
+  x: number;
+  z: number;
+  r: number;
+  blend: number;
+  h?: number;
+  minH?: number;
+  /** cached target */
+  t?: number;
+}
+const ZONES: Zone[] = [
+  // forest
+  { x: 0, z: 200, r: 24, blend: 16, minH: 2.2 },
+  { x: 0, z: 328, r: 18, blend: 14, minH: 1.8 },
+  { x: -30, z: 292, r: 6, blend: 8, minH: 1.6 },
+  { x: -55, z: 258, r: 14, blend: 12, minH: 1.6 },
+  { x: 42, z: 262, r: 22, blend: 14, minH: 1.6 },
+  { x: 52, z: 288, r: 5, blend: 6, minH: 1.4 },
+  { x: -72, z: 205, r: 9, blend: 8, minH: 1.5 },
+  // plains
+  { x: -70, z: -45, r: 17, blend: 12, h: 5.2 },
+  { x: 92, z: -55, r: 9, blend: 8, minH: 2.6 },
+  { x: 60, z: 68, r: 16, blend: 14 },
+  // valley
+  { x: 178, z: 6, r: 14, blend: 12, minH: -0.2 },
+  { x: 232, z: -58, r: 8, blend: 8, minH: -0.2 },
+  { x: 305, z: 42, r: 8, blend: 8, minH: -0.2 },
+  { x: 318, z: -52, r: 8, blend: 8, minH: -0.2 },
+  { x: 205, z: -60, r: 5, blend: 6, minH: -0.2 },
+  { x: 298, z: 75, r: 9, blend: 8, minH: -0.2 },
+  { x: 270, z: -10, r: 26, blend: 20, h: 0.3 },
+  { x: 330, z: -10, r: 10, blend: 14, h: 0.2 },
+  { x: 358, z: -10, r: 26, blend: 10, h: 0.2 },
+  // swamp
+  { x: -180, z: 12, r: 12, blend: 10, minH: 0.7 },
+  { x: -248, z: 58, r: 7, blend: 8, minH: 0.7 },
+  { x: -312, z: -58, r: 7, blend: 8, minH: 0.7 },
+  { x: -222, z: -70, r: 5, blend: 6, minH: 0.7 },
+  { x: -305, z: 55, r: 5, blend: 6, minH: 0.7 },
+  { x: -332, z: -10, r: 10, blend: 10, h: 0.7 },
+  { x: -358, z: -10, r: 26, blend: 10, h: 0.7 },
+  // castle plateau
+  { x: 0, z: -270, r: 78, blend: 18, h: 16 },
+];
+
 function distToSegment(px: number, pz: number, a: [number, number], b: [number, number]): number {
   const abx = b[0] - a[0];
   const abz = b[1] - a[1];
@@ -47,6 +112,14 @@ export function playableMask(x: number, z: number): number {
     const d = distToSegment(x, z, c.from, c.to);
     best = Math.max(best, 1 - smoothstep(c.width - 6, c.width, d));
   }
+  for (const p of POCKETS) {
+    const d = Math.hypot(x - p[0], z - p[1]);
+    best = Math.max(best, 1 - smoothstep(p[2] - 6, p[2], d));
+  }
+  for (const c of EXTRA_TRAILS) {
+    const d = distToSegment(x, z, c.from, c.to);
+    best = Math.max(best, 1 - smoothstep(c.width - 4, c.width, d));
+  }
   const edge = WORLD_HALF_SIZE - 10;
   if (Math.abs(x) > edge || Math.abs(z) > edge) return 0;
   return best;
@@ -56,7 +129,7 @@ export function playableMask(x: number, z: number): number {
 function regionHeight(id: RegionId, x: number, z: number): number {
   switch (id) {
     case 'forest':
-      return 2 + fbm(x * 0.02, z * 0.02, 4) * 5 + fbm(x * 0.08, z * 0.08, 2) * 0.6;
+      return 2.7 + fbm(x * 0.02, z * 0.02, 4) * 5 + fbm(x * 0.08, z * 0.08, 2) * 0.6;
     case 'plains': {
       const rolling = fbm(x * 0.012 + 40, z * 0.012, 4) * 6;
       // flatten village plateau
@@ -66,10 +139,10 @@ function regionHeight(id: RegionId, x: number, z: number): number {
     }
     case 'valley': {
       const n = fbm(x * 0.025 + 7, z * 0.025, 4);
-      return -2 + n * 6 + Math.abs(fbm(x * 0.06, z * 0.06, 2)) * 2;
+      return -1 + n * 6 + Math.abs(fbm(x * 0.06, z * 0.06, 2)) * 2;
     }
     case 'swamp':
-      return 0.2 + fbm(x * 0.03 - 9, z * 0.03, 3) * 2.2;
+      return 0.6 + fbm(x * 0.03 - 9, z * 0.03, 3) * 2.2;
     case 'castle': {
       const d = Math.hypot(x - REGIONS.castle.center[0], z - REGIONS.castle.center[1]);
       return 16 + fbm(x * 0.02, z * 0.02, 3) * 2 * smoothstep(40, 90, d);
@@ -77,8 +150,7 @@ function regionHeight(id: RegionId, x: number, z: number): number {
   }
 }
 
-/** Ground height (metres) at world XZ, before platforms. */
-export function terrainHeight(x: number, z: number): number {
+function baseHeight(x: number, z: number): number {
   let wsum = 0;
   let hsum = 0;
   for (const r of REGION_LIST) {
@@ -97,10 +169,39 @@ export function terrainHeight(x: number, z: number): number {
       h = h * (1 - k * 0.35) + (h + flatNoise) * k * 0.35;
     }
   }
-  // Mountains outside the playable area.
+  return h;
+}
+
+/** Ground height (metres) at world XZ, before platforms. */
+export function terrainHeight(x: number, z: number): number {
+  let h = baseHeight(x, z);
+  // Flatten POI zones.
+  for (const zn of ZONES) {
+    const d = Math.hypot(x - zn.x, z - zn.z);
+    if (d > zn.r + zn.blend) continue;
+    if (zn.t === undefined) zn.t = zn.h ?? Math.max(baseHeight(zn.x, zn.z), zn.minH ?? -Infinity);
+    const k = 1 - smoothstep(zn.r, zn.r + zn.blend, d);
+    h += (zn.t - h) * k;
+  }
+  // Forest streams carve shallow riverbeds (water plane sits at 0.6).
+  for (const st of STREAMS) {
+    const d = distToPolyline(x, z, st.pts);
+    if (d < 9) {
+      const bed = 0.05 + (d / 9) * 0.25;
+      const bank = bed + smoothstep(1.6, 7.5, d) * Math.max(0, h - bed);
+      h = Math.min(h, bank);
+    }
+  }
+  // Mountains outside the playable area: craggy, growing taller further out.
   const mask = playableMask(x, z);
-  const mountain = (1 - mask) * (22 + fbm(x * 0.03 + 100, z * 0.03, 4) * 18);
-  return h + mountain;
+  if (mask < 1) {
+    let far = Infinity;
+    for (const r of REGION_LIST) far = Math.min(far, Math.hypot(x - r.center[0], z - r.center[1]) - r.radius);
+    const ridge = 1 - Math.abs(fbm(x * 0.02 + 100, z * 0.02 - 30, 4));
+    const m = 20 + fbm(x * 0.03 + 100, z * 0.03, 4) * 14 + ridge * ridge * 22 + clamp(far, 0, 220) * 0.14;
+    h += (1 - mask) * m;
+  }
+  return h;
 }
 
 /** Which region a point belongs to (nearest centre weighted by radius). */

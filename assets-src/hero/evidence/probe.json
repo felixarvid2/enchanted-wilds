@@ -1,0 +1,13 @@
+{
+  "path": "/home/user/enchanted-wilds/assets-src/hero/reference.png",
+  "type": "png",
+  "bytes": 622245,
+  "width": 432,
+  "height": 928,
+  "aspectRatio": 0.46551724137931033,
+  "technicalSuitability": "conditional",
+  "warnings": [
+    "low resolution; small geometry/material details may be unreliable"
+  ],
+  "note": "This is only technical image probing. Semantic object suitability still requires visual inspection."
+}

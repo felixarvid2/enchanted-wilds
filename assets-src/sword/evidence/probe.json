@@ -1,0 +1,13 @@
+{
+  "path": "/home/user/enchanted-wilds/assets-src/sword/reference.png",
+  "type": "png",
+  "bytes": 271199,
+  "width": 416,
+  "height": 512,
+  "aspectRatio": 0.8125,
+  "technicalSuitability": "conditional",
+  "warnings": [
+    "low resolution; small geometry/material details may be unreliable"
+  ],
+  "note": "This is only technical image probing. Semantic object suitability still requires visual inspection."
+}
