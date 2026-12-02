@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Engine } from '../core/Engine';
 import { bus, type GameMode } from '../core/EventBus';
 import { Input } from '../core/Input';
+import { TouchControls } from '../core/TouchControls';
 import { settings } from '../core/Settings';
 import type { Interactable } from '../core/types';
 import { Vfx } from '../vfx/Vfx';
@@ -51,6 +52,7 @@ export class Game implements GameApi {
   private fpsAccum = 0;
   private fpsFrames = 0;
   private started = false;
+  private touch: TouchControls | null = null;
 
   constructor(container: HTMLElement) {
     this.engine = new Engine(container);
@@ -63,6 +65,7 @@ export class Game implements GameApi {
     this.cam = new CameraRig(this.engine.camera, this.world.physics);
     this.quests = new QuestSystem();
     this.audio = new AudioManager();
+    if (TouchControls.supported()) this.touch = new TouchControls(this.input);
 
     bus.on('settings:changed', () => {
       this.input.mouseSensitivity = settings.mouseSensitivity;
@@ -75,6 +78,22 @@ export class Game implements GameApi {
       if (!locked && this.wasLocked && this.mode === 'playing') this.pause();
       this.wasLocked = locked;
     });
+    // Pause when the tab is hidden so fights don't continue unseen.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.mode === 'playing') this.pause();
+    });
+    // WebGL context loss (GPU reset, driver crash): stop cleanly and offer a reload.
+    const canvas = this.engine.renderer.domElement;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.save();
+      const el = document.getElementById('boot-error');
+      if (el) {
+        el.style.display = 'flex';
+        el.textContent = 'The graphics device was reset. Your progress has been saved — reload the page to continue.';
+      }
+    });
+    canvas.addEventListener('webglcontextrestored', () => location.reload());
     // Unlock audio on first user gesture
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock);
@@ -92,6 +111,7 @@ export class Game implements GameApi {
     this.player = new Player(this.engine.scene, this.input, this.world.physics, this.combat, this.vfx, this.cam);
     this.player.onHitStop = (s) => (this.hitStopTimer = Math.max(this.hitStopTimer, s));
     this.combat.player = this.player;
+    this.audio.listener = this.player.position;
     this.enemies = new EnemyManager({ scene: this.engine.scene, physics: this.world.physics, combat: this.combat, vfx: this.vfx, player: this.player, cam: this.cam });
     for (const npc of this.world.npcs) npc.onTalk = (n) => this.talkTo(n);
     // Place player at spawn for the menu backdrop
@@ -137,6 +157,7 @@ export class Game implements GameApi {
     this.mode = m;
     this.input.enabled = m === 'playing';
     if (m !== 'playing') this.input.exitPointerLock();
+    this.touch?.setVisible(m === 'playing');
     bus.emit('game:state', { state: m });
   }
 
@@ -150,8 +171,11 @@ export class Game implements GameApi {
     SaveSystem.newGame();
     this.applyState();
     this.quests.startQuest('main_1');
-    this.startPlaying();
-    this.openPanel('controls');
+    // Show the controls guide first; pointer lock is requested when the player closes it.
+    this.started = true;
+    this.dialogue = null;
+    this.panel = 'controls';
+    this.setMode('panel');
     this.save();
   }
 
@@ -213,6 +237,12 @@ export class Game implements GameApi {
     this.dialogue = null;
     this.setMode('playing');
     this.input.requestPointerLock();
+    // Browsers only grant pointer lock from a click/tap; after Esc/keyboard the request fails.
+    if (!this.touch) {
+      window.setTimeout(() => {
+        if (this.mode === 'playing' && !this.input.pointerLocked) bus.emit('notify', { text: 'Click the game to control the camera.', kind: 'info' });
+      }, 400);
+    }
   }
 
   openPanel(panel: PanelId): void {

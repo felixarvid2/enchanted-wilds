@@ -28,7 +28,7 @@ export interface BoxCollider {
   /** Half extents along local X / Z. */
   hx: number;
   hz: number;
-  /** Rotation around Y (radians). */
+  /** Rotation around Y (radians). NOTE: opposite sign to Object3D.rotation.y — pass -mesh.rotation.y. */
   rot: number;
   minY: number;
   maxY: number;

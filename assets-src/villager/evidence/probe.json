@@ -1,0 +1,13 @@
+{
+  "path": "/home/user/enchanted-wilds/assets-src/villager/reference.png",
+  "type": "png",
+  "bytes": 252604,
+  "width": 360,
+  "height": 480,
+  "aspectRatio": 0.75,
+  "technicalSuitability": "conditional",
+  "warnings": [
+    "low resolution; small geometry/material details may be unreliable"
+  ],
+  "note": "This is only technical image probing. Semantic object suitability still requires visual inspection."
+}

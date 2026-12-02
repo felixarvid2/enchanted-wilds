@@ -1,0 +1,13 @@
+{
+  "path": "/home/user/enchanted-wilds/assets-src/treasure_chest/reference.png",
+  "type": "png",
+  "bytes": 233472,
+  "width": 480,
+  "height": 360,
+  "aspectRatio": 1.3333333333333333,
+  "technicalSuitability": "conditional",
+  "warnings": [
+    "low resolution; small geometry/material details may be unreliable"
+  ],
+  "note": "This is only technical image probing. Semantic object suitability still requires visual inspection."
+}

@@ -108,7 +108,7 @@ export class ChestEntity extends BaseInteractable {
     this.model.root.position.copy(this.position);
     this.model.root.rotation.y = def.yaw;
     scene.add(this.model.root);
-    physics.addBox(this.position.x, this.position.z, 0.6, 0.4, def.yaw, this.position.y, this.position.y + 0.9);
+    physics.addBox(this.position.x, this.position.z, 0.6, 0.4, -def.yaw, this.position.y, this.position.y + 0.9);
     if (this.opened) this.openT = 1;
   }
 
@@ -207,7 +207,7 @@ export class DoorEntity extends BaseInteractable {
     scene.add(this.model.root);
     this.colliderTag = `door_${def.id}`;
     if (this.isOpen) this.openT = 1;
-    else this.physics.addBox(this.position.x, this.position.z, def.width / 2 + 1, 0.8, def.yaw, this.position.y - 5, this.position.y + 12, { tag: this.colliderTag, blocksCamera: false });
+    else this.physics.addBox(this.position.x, this.position.z, def.width / 2 + 1, 0.8, -def.yaw, this.position.y - 5, this.position.y + 12, { tag: this.colliderTag, blocksCamera: false });
   }
 
   get isOpen(): boolean {
