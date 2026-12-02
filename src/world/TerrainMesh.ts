@@ -151,7 +151,7 @@ export function buildTerrainMesh(scene: THREE.Scene, physics: Physics, quality: 
             vec2 id = floor(g); vec2 f = fract(g);
             float gap = step(0.045, f.x) * step(0.045, f.y);
             float v = th(id + 3.0);
-            vec3 stone = mix(vec3(0.42, 0.42, 0.55), vec3(0.66, 0.65, 0.78), v) * mix(vec3(0.5), vec3(1.0), gap);
+            vec3 stone = mix(vec3(0.34, 0.33, 0.45), vec3(0.54, 0.52, 0.64), v) * mix(vec3(0.5), vec3(1.0), gap);
             stone = mix(stone, diffuseColor.rgb * 1.7, 0.18) * (0.88 + 0.2 * n2);
             diffuseColor.rgb = mix(diffuseColor.rgb, stone, fl);
           }
