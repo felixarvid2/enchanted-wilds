@@ -1,0 +1,22 @@
+{
+  "name": "the-enchanted-wilds",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "assets:generate": "bash scripts/assets/generate.sh",
+    "assets:validate": "node scripts/assets/validate-assets.mjs"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "typescript": "5.9",
+    "vite": "^7.3.8"
+  }
+}
