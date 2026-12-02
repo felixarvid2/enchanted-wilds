@@ -403,11 +403,10 @@ export class Panels {
       const w = getItem(info.weaponId);
       const box = h('div', 'upgrade');
       const nextDmg = (lvl: number) => (w.weapon!.damage * (1 + 0.2 * lvl) * (1 + (p.level - 1) * 0.04));
-      let html = `<div class="up-head">${itemIcon(w, 'lg')}<div><h3>${esc(w.name)} <em>+${info.level}</em></h3><small>Equipped weapon · Damage ${f1(w.weapon!.damage * (1 + 0.2 * info.level))}</small></div></div>`;
+      let html = `<div class="up-head">${itemIcon(w, 'lg')}<div><h3>${esc(w.name)} <em>+${info.level}</em></h3><small>Equipped weapon · Damage ${f1(nextDmg(info.level))}</small></div></div>`;
       html += `<div class="up-pips">${Array.from({ length: info.maxLevel }, (_, i) => `<i class="${i < info.level ? 'on' : ''}"></i>`).join('')}</div>`;
       if (info.next) {
-        html += `<h4>Upgrade to +${info.level + 1}</h4><div class="up-gain">Damage ${f1(w.weapon!.damage * (1 + 0.2 * info.level))} → <b>${f1(w.weapon!.damage * (1 + 0.2 * (info.level + 1)))}</b></div><div class="up-mats">`;
-        void nextDmg;
+        html += `<h4>Upgrade to +${info.level + 1}</h4><div class="up-gain">Damage ${f1(nextDmg(info.level))} → <b>${f1(nextDmg(info.level + 1))}</b></div><div class="up-mats">`;
         html += `<div class="mat ${p.coins >= info.next.coins ? 'ok' : 'no'}">${icon('coin')}<span class="mn">Coins</span><b>${p.coins} / ${info.next.coins}</b></div>`;
         for (const [m, n] of Object.entries(info.next.materials)) {
           const d = getItem(m);

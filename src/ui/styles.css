@@ -519,7 +519,7 @@ kbd.wide { padding-left: .8em; padding-right: .8em; }
 .up-gain { font-size: 1.1em; } .up-gain b { color: var(--ok); }
 .up-mats { display: grid; gap: .4em; width: min(26em, 100%); }
 .mat { display: flex; align-items: center; gap: .6em; padding: .4em .8em; border-radius: .5em; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .1); }
-.mat .mn { flex: 1; } .mat.ok b { color: var(--ok); } .mat.no b { color: var(--bad); } .mat .gi { width: 1.8em; height: 1.8em; }
+.mat .mn { flex: 1; } .mat.ok b { color: var(--ok); } .mat.no b { color: var(--bad); } .mat .gi, .mat .ficon.xs { width: 1.8em; height: 1.8em; }
 .up-max { color: var(--gold-hi); font-style: italic; }
 
 /* settings */

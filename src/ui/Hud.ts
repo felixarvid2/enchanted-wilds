@@ -395,18 +395,17 @@ export class Hud {
       const k = Math.max(Math.abs(x) / margin, Math.abs(vy) / (margin - 0.08), 1e-4);
       x /= k; vy /= k;
       if (behind && Math.abs(x) < 0.2) x = x < 0 ? -0.2 : 0.2;
-      // Keep the edge marker out of the bottom HUD bar (abilities/potions): slide it to a side edge.
-      if (vy < -0.55) {
-        vy = -0.55;
-        x = (x < 0 ? -1 : 1) * margin;
-      }
     }
     on = on && !behind;
+    // Arrow direction comes from the unclamped edge position.
+    const arrowAngle = Math.atan2(-vy, x);
+    // Never draw over the bottom HUD bar (abilities/potions): lift the marker just above it.
+    if (vy < -0.55) vy = -0.55;
     this.objEl.hidden = false;
     this.objEl.classList.toggle('edge', !on);
     this.objEl.style.transform = `translate(${((x * 0.5 + 0.5) * this.W).toFixed(1)}px, ${((-vy * 0.5 + 0.5) * this.H).toFixed(1)}px)`;
     const arrow = this.objEl.firstElementChild as HTMLElement;
-    arrow.style.transform = `rotate(${on ? 0 : Math.atan2(-vy, x)}rad)`;
+    arrow.style.transform = `rotate(${on ? 0 : arrowAngle}rad)`;
     this.objDist.textContent = `${Math.round(dist)}m`;
   }
 

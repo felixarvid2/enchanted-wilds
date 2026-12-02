@@ -72,7 +72,7 @@ export class UI {
 
   update(dt: number): void {
     const g = this.game;
-    // Pointer lock can be granted late (e.g. requested by startPlaying() right before the controls panel opens).
+    // Safety net: pointer lock may be granted after a panel/menu has opened; release it outside gameplay.
     // The cursor must be free whenever any interface is up, otherwise nothing is clickable.
     if (g.mode !== 'playing' && document.pointerLockElement) document.exitPointerLock();
     if (g.mode === 'panel' && g.panel && g.panel !== this.lastPanel) {

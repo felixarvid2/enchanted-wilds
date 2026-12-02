@@ -173,10 +173,9 @@ export class Game implements GameApi {
     this.quests.startQuest('main_1');
     // Show the controls guide first; pointer lock is requested when the player closes it.
     this.started = true;
-    this.panel = null;
     this.dialogue = null;
-    this.setMode('playing');
-    this.openPanel('controls');
+    this.panel = 'controls';
+    this.setMode('panel');
     this.save();
   }
 
@@ -238,6 +237,12 @@ export class Game implements GameApi {
     this.dialogue = null;
     this.setMode('playing');
     this.input.requestPointerLock();
+    // Browsers only grant pointer lock from a click/tap; after Esc/keyboard the request fails.
+    if (!this.touch) {
+      window.setTimeout(() => {
+        if (this.mode === 'playing' && !this.input.pointerLocked) bus.emit('notify', { text: 'Click the game to control the camera.', kind: 'info' });
+      }, 400);
+    }
   }
 
   openPanel(panel: PanelId): void {
