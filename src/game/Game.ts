@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Engine } from '../core/Engine';
 import { bus, type GameMode } from '../core/EventBus';
 import { Input } from '../core/Input';
+import { TouchControls } from '../core/TouchControls';
 import { settings } from '../core/Settings';
 import type { Interactable } from '../core/types';
 import { Vfx } from '../vfx/Vfx';
@@ -51,6 +52,7 @@ export class Game implements GameApi {
   private fpsAccum = 0;
   private fpsFrames = 0;
   private started = false;
+  private touch: TouchControls | null = null;
 
   constructor(container: HTMLElement) {
     this.engine = new Engine(container);
@@ -63,6 +65,7 @@ export class Game implements GameApi {
     this.cam = new CameraRig(this.engine.camera, this.world.physics);
     this.quests = new QuestSystem();
     this.audio = new AudioManager();
+    if (TouchControls.supported()) this.touch = new TouchControls(this.input);
 
     bus.on('settings:changed', () => {
       this.input.mouseSensitivity = settings.mouseSensitivity;
@@ -137,6 +140,7 @@ export class Game implements GameApi {
     this.mode = m;
     this.input.enabled = m === 'playing';
     if (m !== 'playing') this.input.exitPointerLock();
+    this.touch?.setVisible(m === 'playing');
     bus.emit('game:state', { state: m });
   }
 
