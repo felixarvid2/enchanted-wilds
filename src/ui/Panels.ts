@@ -408,10 +408,10 @@ export class Panels {
       if (info.next) {
         html += `<h4>Upgrade to +${info.level + 1}</h4><div class="up-gain">Damage ${f1(w.weapon!.damage * (1 + 0.2 * info.level))} → <b>${f1(w.weapon!.damage * (1 + 0.2 * (info.level + 1)))}</b></div><div class="up-mats">`;
         void nextDmg;
-        html += `<div class="mat ${p.coins >= info.next.coins ? 'ok' : 'no'}">${icon('coin')}<span>Coins</span><b>${p.coins} / ${info.next.coins}</b></div>`;
+        html += `<div class="mat ${p.coins >= info.next.coins ? 'ok' : 'no'}">${icon('coin')}<span class="mn">Coins</span><b>${p.coins} / ${info.next.coins}</b></div>`;
         for (const [m, n] of Object.entries(info.next.materials)) {
           const d = getItem(m);
-          html += `<div class="mat ${itemCount(m) >= n ? 'ok' : 'no'}">${itemIcon(d, 'xs')}<span>${esc(d.name)}</span><b>${itemCount(m)} / ${n}</b></div>`;
+          html += `<div class="mat ${itemCount(m) >= n ? 'ok' : 'no'}">${itemIcon(d, 'xs')}<span class="mn">${esc(d.name)}</span><b>${itemCount(m)} / ${n}</b></div>`;
         }
         html += '</div>';
       } else html += '<div class="up-max">This weapon has reached its full potential.</div>';
