@@ -8,8 +8,8 @@ import { REGIONS } from '../../core/types';
 /** Shared materials + geometry prototypes for trees, plants, rocks, crystals. */
 export const mats = {
   tree: () => foliageMaterial({ wind: 0.00045, freq: 1.1, tint: true }),
-  treeSmall: () => foliageMaterial({ wind: 0.004, freq: 1.5, tint: true }),
-  grass: () => foliageMaterial({ wind: 0.9, freq: 2.0, side: THREE.DoubleSide, flat: false, roughness: 1, tint: true }),
+  treeSmall: () => foliageMaterial({ wind: 0.003, freq: 1.5, tint: true }),
+  grass: () => foliageMaterial({ wind: 0.4, freq: 2.0, side: THREE.DoubleSide, flat: false, roughness: 1, tint: true }),
   plant: () => foliageMaterial({ wind: 0.06, freq: 1.8, tint: true, side: THREE.DoubleSide, flat: false }),
   rock: () => foliageMaterial({ roughness: 0.95, tint: true }),
   glow: () => foliageMaterial({ glow: true, tint: true, glowPulse: 0.12, roughness: 0.6 }),
@@ -115,7 +115,7 @@ export function grassTuft(h = 0.7, cols: [string, string] = ['#2c6e2a', '#9be05a
     const a = i * 1.7 + 0.4;
     const lean = 0.25 + (i % 2) * 0.2;
     const bh = h * (0.7 + (i / 3) * 0.5);
-    const w = 0.07;
+    const w = 0.055;
     const g = new THREE.BufferGeometry();
     const bx = Math.cos(a) * 0.06;
     const bz = Math.sin(a) * 0.06;
