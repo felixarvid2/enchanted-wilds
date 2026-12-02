@@ -78,6 +78,22 @@ export class Game implements GameApi {
       if (!locked && this.wasLocked && this.mode === 'playing') this.pause();
       this.wasLocked = locked;
     });
+    // Pause when the tab is hidden so fights don't continue unseen.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.mode === 'playing') this.pause();
+    });
+    // WebGL context loss (GPU reset, driver crash): stop cleanly and offer a reload.
+    const canvas = this.engine.renderer.domElement;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.save();
+      const el = document.getElementById('boot-error');
+      if (el) {
+        el.style.display = 'flex';
+        el.textContent = 'The graphics device was reset. Your progress has been saved — reload the page to continue.';
+      }
+    });
+    canvas.addEventListener('webglcontextrestored', () => location.reload());
     // Unlock audio on first user gesture
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock);
@@ -95,6 +111,7 @@ export class Game implements GameApi {
     this.player = new Player(this.engine.scene, this.input, this.world.physics, this.combat, this.vfx, this.cam);
     this.player.onHitStop = (s) => (this.hitStopTimer = Math.max(this.hitStopTimer, s));
     this.combat.player = this.player;
+    this.audio.listener = this.player.position;
     this.enemies = new EnemyManager({ scene: this.engine.scene, physics: this.world.physics, combat: this.combat, vfx: this.vfx, player: this.player, cam: this.cam });
     for (const npc of this.world.npcs) npc.onTalk = (n) => this.talkTo(n);
     // Place player at spawn for the menu backdrop

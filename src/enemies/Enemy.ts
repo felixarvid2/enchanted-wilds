@@ -509,6 +509,7 @@ export class Enemy implements Damageable {
     this.locked = false;
     this.setState('windup');
     this.anim = a.windPose;
+    bus.emit('enemy:windup', { type: this.type, position: this.position, boss: false });
     this.onWindupStart(a);
   }
 

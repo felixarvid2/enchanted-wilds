@@ -283,7 +283,7 @@ export function mossStrands(n = 6, len = 2.4, seed = 1): THREE.BufferGeometry {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + seed;
     const l = len * (0.6 + hash2(seed, i) * 0.7);
-    B.cone(0.16, l, 4, ['#9ad870', '#3f7a46'], [Math.cos(a) * 0.5, -l, Math.sin(a) * 0.5], [Math.PI, 0, 0], true);
+    B.cone(0.1, l * 0.7, 4, ['#9ad870', '#3f7a46'], [Math.cos(a) * 0.5, -l * 0.7, Math.sin(a) * 0.5], [Math.PI, 0, 0], true);
   }
   return B.build();
 }

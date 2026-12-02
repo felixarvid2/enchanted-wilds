@@ -9,7 +9,7 @@ import { Builder, TAU, cached, hash2 } from '../regions/common';
 type V3 = [number, number, number];
 const V = (x: number, y: number, z: number): V3 => [x, y, z];
 
-export const STONE: [string, string] = ['#7d7a86', '#b4b0bc'];
+export const STONE: [string, string] = ['#6e6a7c', '#a29eb2'];
 export const STONE_DARK: [string, string] = ['#56535f', '#8a8694'];
 export const MOSS: [string, string] = ['#3d6a3a', '#7ab04a'];
 export const WOOD: [string, string] = ['#5a3e28', '#8a6842'];
@@ -355,7 +355,7 @@ export function roundTower(r = 3.4, h = 14, roofCol: [string, string] = ['#7a2a8
   const key = `rt${r}_${h}_${roofCol[0]}_${seed}`;
   const solid = cached(key + 's', () => {
     const B = new Builder(seed);
-    const col: [string, string] = ['#a49cb4', '#d6cfe0'];
+    const col: [string, string] = ['#80789a', '#b8aed0'];
     B.cyl(r * 1.15, r * 1.25, 1.2, 12, STONE_DARK);
     B.cyl(r * 0.95, r * 1.08, h, 12, col, V(0, 1.0, 0));
     B.cyl(r * 1.18, r * 1.18, 0.5, 12, STONE, V(0, h + 0.2, 0));
@@ -392,7 +392,7 @@ export function roundTower(r = 3.4, h = 14, roofCol: [string, string] = ['#7a2a8
 export function wallSegment(len: number, h = 9, t = 2.4, seed = 6): THREE.BufferGeometry {
   return cached(`wall${len}_${h}_${t}_${seed}`, () => {
     const B = new Builder(seed);
-    const col: [string, string] = ['#9c94ac', '#cfc6dc'];
+    const col: [string, string] = ['#7a6f90', '#b0a4c8'];
     B.box(len, h, t, col, V(0, -1.5, 0));
     B.box(len, 0.35, t + 0.5, STONE, V(0, h - 1.5, 0));
     const n = Math.max(2, Math.round(len / 1.8));

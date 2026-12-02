@@ -37,6 +37,14 @@ export class AudioManager {
   private voiceEnds: number[] = [];
   private lastAt = new Map<string, number>();
   private lastRegion: RegionId = 'forest';
+  /** World position of the listener (the player), set by Game; used for distance attenuation. */
+  listener: { x: number; y: number; z: number } | null = null;
+
+  private distVol(p: { x: number; z: number }, maxDist: number): number {
+    if (!this.listener) return 1;
+    const d = Math.hypot(p.x - this.listener.x, p.z - this.listener.z);
+    return d >= maxDist ? 0 : 1 - d / maxDist;
+  }
   private sceneKey = '';
 
   constructor() {
@@ -51,6 +59,15 @@ export class AudioManager {
       if (CAST_SOUNDS.has(spell)) this.play('cast', 0.15, false, (b, t) => SFX.cast(b, t, spell));
     });
     bus.on('enemy:damaged', ({ crit }) => this.play('hit', 0.05, false, (b, t) => SFX.enemyHit(b, t, crit)));
+    bus.on('enemy:windup', ({ type, position }) => {
+      const v = this.distVol(position, 30);
+      if (v > 0.05) this.play(`windup:${type}`, 0.25, false, (b, t) => SFX.enemyWindup(b, t, type, v));
+    });
+    bus.on('enemy:telegraph', ({ position, radius }) => {
+      const v = this.distVol(position, 45);
+      if (v > 0.05) this.play('telegraph', 0.2, false, (b, t) => SFX.telegraph(b, t, radius, v));
+    });
+    bus.on('player:respawned', () => this.play('respawn', 0, true, (b, t) => SFX.respawn(b, t)));
     bus.on('enemy:killed', () => this.play('kill', 0.1, false, (b, t) => SFX.enemyKilled(b, t)));
     bus.on('player:damaged', () => this.play('hurt', 0.3, false, (b, t) => SFX.playerHurt(b, t)));
     bus.on('player:died', () => this.play('died', 0, true, (b, t) => SFX.playerDied(b, t)));

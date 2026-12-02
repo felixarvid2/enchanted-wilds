@@ -401,6 +401,36 @@ export const SFX = {
     }
   },
 
+  /** Enemy wind-up: a short growl/whoosh so attacks are audible as well as visible. vol 0..1 by distance. */
+  enemyWindup(b: Bus, t: number, type: string, vol: number): number {
+    const g = voice(b, t, 0.7, 0.15);
+    const low = type === 'guardian' || type === 'knight' || type === 'lurker';
+    const airy = type === 'dragonfly' || type === 'sprite';
+    if (airy) {
+      noise(g, b, t, 0.35, 0.09 * vol, { type: 'bandpass', freq: 1800, q: 3, sweepTo: 4200 }, 0.08);
+      tone(g, b, 'sine', 880, t, 0.3, 0.03 * vol, { glide: 1500, attack: 0.08 });
+    } else {
+      tone(g, b, 'sawtooth', low ? rand(70, 85) : rand(150, 190), t, 0.32, 0.07 * vol, { glide: low ? 55 : 110, attack: 0.05, filter: { type: 'lowpass', freq: low ? 400 : 900, q: 2 } });
+      noise(g, b, t + 0.1, 0.25, 0.07 * vol, { type: 'bandpass', freq: low ? 300 : 700, q: 1.2, sweepTo: low ? 900 : 2000 }, 0.12);
+    }
+    return 0.5;
+  },
+
+  /** Ground telegraph warning: rising magical swell; bigger radius = deeper and louder. */
+  telegraph(b: Bus, t: number, radius: number, vol: number): number {
+    const big = Math.min(1, radius / 8);
+    const g = voice(b, t, 1.0, 0.35);
+    tone(g, b, 'triangle', 300 - big * 140, t, 0.6, (0.035 + 0.04 * big) * vol, { glide: 620 - big * 200, attack: 0.25 });
+    noise(g, b, t, 0.6, (0.04 + 0.05 * big) * vol, { type: 'bandpass', freq: 500, q: 2, sweepTo: 1600 }, 0.3);
+    return 0.7;
+  },
+
+  respawn(b: Bus, t: number): number {
+    const g = voice(b, t, 1.5, 0.4);
+    [523, 659, 784].forEach((f, i) => bell(g, b, t + i * 0.09, f, 0.05, 1.2));
+    return 1.2;
+  },
+
   enemyHit(b: Bus, t: number, crit: boolean): number {
     const k = crit ? 1.35 : 1;
     const g = voice(b, t, 0.4, 0.1);

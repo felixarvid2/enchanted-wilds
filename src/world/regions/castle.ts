@@ -13,7 +13,7 @@ const FLOOR = 16;
 const MAG: [string, string] = ['#8a2a8a', '#e060c0'];
 const MAG_DARK: [string, string] = ['#5a1a6a', '#a040a8'];
 const GOLD = '#ffcf5a';
-const WALL: [string, string] = ['#9c94ac', '#d4cce0'];
+const WALL: [string, string] = ['#7a6f90', '#b4a8cc'];
 
 type V3 = [number, number, number];
 

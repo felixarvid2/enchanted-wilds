@@ -3,6 +3,8 @@ import type { RegionId } from './types';
 
 /** Every cross-system event in the game. Systems talk through this bus instead of importing each other. */
 export interface GameEvents {
+  'enemy:windup': { type: string; position: Vector3; boss: boolean };
+  'enemy:telegraph': { position: Vector3; radius: number };
   'enemy:killed': { enemyId: string; type: string; region: RegionId; xp: number; position: Vector3 };
   'enemy:damaged': { enemyId: string; amount: number; position: Vector3; crit: boolean };
   'boss:started': { bossId: string; name: string };

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BurstOptions, Telegraph, VfxApi } from './VfxApi';
+import { bus } from '../core/EventBus';
 
 /**
  * Pooled particle-based visual effects.
@@ -137,6 +138,7 @@ export class Vfx implements VfxApi {
   }
 
   telegraph(pos: THREE.Vector3, radius: number, duration: number, color: THREE.ColorRepresentation = '#ff3b3b'): Telegraph {
+    bus.emit('enemy:telegraph', { position: pos, radius });
     let t = this.telegraphs.find((x) => !x.active);
     if (!t) {
       const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });

@@ -9,7 +9,7 @@ async function boot(): Promise<void> {
   try {
     const game = new Game(container);
     (window as any).__game = game; // handy for debugging & automated tests
-    if (import.meta.env.DEV) (window as any).__debug = { state, bus, ...progression };
+    if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) (window as any).__debug = { state, bus, ...progression };
     await game.init();
   } catch (err) {
     console.error(err);

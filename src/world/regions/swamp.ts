@@ -39,7 +39,7 @@ export function buildSwamp(ctx: Ctx): void {
     R.center[0],
     R.center[1],
     R.radius,
-    9,
+    11,
     (x, z, h, rnd) => {
       if (h < WL - 0.7) return;
       if (fbm(x * 0.03 - 4, z * 0.03, 2) < -0.35 && rnd() < 0.6) return;
