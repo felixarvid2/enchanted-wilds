@@ -274,9 +274,6 @@ class Lurker extends Enemy {
     this.attackCount = 0;
     this.anim = 'hidden';
   }
-  setVisible(v: boolean): void {
-    this.obj.visible = v && !this.hidden;
-  }
   protected hiddenTick(dt: number): void {
     this.emergeCd -= dt;
     const d = this.dist2P();

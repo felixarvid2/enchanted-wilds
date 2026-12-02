@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { REGIONS } from '../../core/types';
 import { fbm } from '../../core/noise';
 import { regionAt, RIDGES } from '../Terrain';
-import { Builder, Motes, Scatter, StaticBatch, TAU, boxCollider, createFlames, faceTo, glowPoints, hash2, okSolid, pick, regionFade, rr, sample, trunkCollider, type Ctx } from './common';
+import { Builder, LodScatter, Motes, Scatter, StaticBatch, TAU, boxCollider, createFlames, faceTo, glowPoints, hash2, okSolid, pick, regionFade, rr, sample, trunkCollider, type Ctx } from './common';
 import { addBlocker, pathClearance } from './layout';
 import { bush, crystalCluster, fern, flower, grassTuft, lilyPad, mats, mediumTree, mushroom, pineTree, reeds, rimSample, rock, spire } from './foliage';
 import { createWater, createWaterfall } from './water';
@@ -63,7 +63,7 @@ export function buildValley(ctx: Ctx): void {
     rimRocks[Math.floor(rnd() * 3)].add(x, h - 0.7, z, rnd() * TAU, s, s, s, pick(rnd, ['#ffffff', '#e0d8ff', '#d0e0ff']));
   });
   // crystal-pines and twisted blossom trees
-  const pines = [pineTree(31, ['#2a4a8a', '#7a9aff'], 12), pineTree(32, ['#4a3a9a', '#a88aff'], 15), pineTree(33, ['#1f5a7a', '#5ad0d8'], 10)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 100, maxDist: 280, cast: true }));
+  const pines = [() => pineTree(31, ['#2a4a8a', '#7a9aff'], 12), () => pineTree(32, ['#4a3a9a', '#a88aff'], 15), () => pineTree(33, ['#1f5a7a', '#5ad0d8'], 10)].map((g) => new LodScatter(g, mats.treeSmall(), { cell: 100, maxDist: 280, cast: true }, 90));
   sample(
     ctx,
     R.center[0],
@@ -79,7 +79,7 @@ export function buildValley(ctx: Ctx): void {
     },
     { region: inValley, solid: true, noWater: true }
   );
-  const blossom = [mediumTree(41, ['#6a3aa8', '#ff8ad8']), mediumTree(42, ['#3a5ac8', '#9ad8ff'])].map((g) => new Scatter(g, mats.treeSmall(), { cell: 100, maxDist: 260, cast: true }));
+  const blossom = [() => mediumTree(41, ['#6a3aa8', '#ff8ad8']), () => mediumTree(42, ['#3a5ac8', '#9ad8ff'])].map((g) => new LodScatter(g, mats.treeSmall(), { cell: 100, maxDist: 260, cast: true }, 90));
   sample(
     ctx,
     R.center[0],

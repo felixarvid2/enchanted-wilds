@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * Shared helpers for procedural enemy models: cached geometries/materials and a tiny
@@ -126,7 +127,146 @@ export interface Rig {
   tintMats?: THREE.MeshStandardMaterial[];
 }
 
+/** Flag a mesh that code animates directly so the static merge leaves it alone. */
+export function keep<T extends THREE.Mesh>(m: T): T {
+  m.userData.keep = true;
+  return m;
+}
+
+const vcMats = new Map<string, THREE.MeshStandardMaterial>();
+function vcMat(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  const metal = m.metalness > 0.3;
+  const key = metal ? 'm' : 'd';
+  let v = vcMats.get(key);
+  if (!v) {
+    v = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: metal ? 0.4 : 0.85, metalness: metal ? 0.55 : 0.05 });
+    vcMats.set(key, v);
+  }
+  return v;
+}
+let vcBasic: THREE.MeshBasicMaterial | null = null;
+function bakeKey(m: THREE.Material): THREE.Material | null {
+  const s = m as THREE.MeshStandardMaterial;
+  if (s.isMeshStandardMaterial && !s.transparent && !s.userData.noMerge && s.emissive.getHex() === 0 && s.flatShading) return vcMat(s);
+  const b = m as THREE.MeshBasicMaterial;
+  if (b.isMeshBasicMaterial && !b.transparent) return (vcBasic ??= new THREE.MeshBasicMaterial({ vertexColors: true }));
+  return null;
+}
+
+/**
+ * Merge static sibling meshes of each joint: same-material meshes become one draw call, and plain
+ * opaque standard materials are baked into vertex colours so a joint is usually a single mesh.
+ */
+export function mergeStatic(root: THREE.Object3D): void {
+  const joints: THREE.Object3D[] = [];
+  root.traverse((o) => {
+    if (!(o as THREE.Mesh).isMesh) joints.push(o);
+  });
+  for (const j of joints) {
+    const buckets = new Map<THREE.Material, { m: THREE.Mesh; bake: boolean }[]>();
+    for (const c of [...j.children]) {
+      const m = c as THREE.Mesh;
+      if (!m.isMesh || m.userData.keep || m.children.length || !m.visible) continue;
+      const bk = bakeKey(m.material as THREE.Material);
+      const bake = !!bk;
+      const key = bk ?? (m.material as THREE.Material);
+      let b = buckets.get(key);
+      if (!b) buckets.set(key, (b = []));
+      b.push({ m, bake });
+    }
+    for (const [material, list] of buckets) {
+      if (list.length < 2) continue;
+      let geos = list.map(({ m, bake }) => {
+        m.updateMatrix();
+        const g = m.geometry.clone();
+        g.applyMatrix4(m.matrix);
+        if (bake) {
+          const col = (m.material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial).color;
+          const n = g.getAttribute('position').count;
+          const arr = new Float32Array(n * 3);
+          for (let i = 0; i < n; i++) {
+            arr[i * 3] = col.r;
+            arr[i * 3 + 1] = col.g;
+            arr[i * 3 + 2] = col.b;
+          }
+          g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+        }
+        return g;
+      });
+      if (geos.some((g) => !g.index) && geos.some((g) => g.index)) geos = geos.map((g) => (g.index ? g.toNonIndexed() : g));
+      const merged = mergeGeometries(geos, false);
+      for (const g of geos) g.dispose();
+      if (!merged) continue;
+      const mm = new THREE.Mesh(merged, material);
+      mm.castShadow = list[0].m.castShadow;
+      if (list[0].m.userData.noTint) mm.userData.noTint = true;
+      for (const { m } of list) j.remove(m);
+      j.add(mm);
+    }
+  }
+}
+
+/**
+ * Find joints that never move under any pose (probe the rig's apply function) and fold their meshes
+ * into the parent joint so they can merge further.
+ */
+function collapseStatic(root: THREE.Group, parts: Record<string, THREE.Object3D>, poses: PoseTable, apply: Rig['apply']): void {
+  const groups: THREE.Object3D[] = [];
+  root.traverse((o) => {
+    if (o !== root && !(o as THREE.Mesh).isMesh) groups.push(o);
+  });
+  const snap = () => groups.map((g) => g.matrix.clone().elements.slice());
+  const settle = () => groups.forEach((g) => g.updateMatrix());
+  const base: Record<string, number> = {};
+  for (const p of Object.values(poses)) for (const k of Object.keys(p)) base[k] = 0;
+  Object.assign(base, poses.idle ?? {});
+  apply({ ...base }, 0.2, 0);
+  settle();
+  const ref = snap();
+  const moved = new Set<number>();
+  const probe = (ch: Record<string, number>, t: number, move: number) => {
+    apply(ch, t, move);
+    settle();
+    const cur = snap();
+    cur.forEach((e, i) => {
+      for (let k = 0; k < 16; k++) if (Math.abs(e[k] - ref[i][k]) > 1e-5) {
+        moved.add(i);
+        break;
+      }
+    });
+  };
+  probe({ ...base }, 1.9, 1);
+  for (const p of Object.values(poses)) probe({ ...base, ...p }, 1.3, 1);
+  apply({ ...base }, 0.2, 0);
+  settle();
+  const protectedSet = new Set<THREE.Object3D>(Object.values(parts));
+  const bad = new Set<THREE.Object3D>();
+  groups.forEach((g, i) => {
+    if (moved.has(i) || protectedSet.has(g) || g.children.some((c) => c.userData.keep)) {
+      for (let a: THREE.Object3D | null = g; a && a !== root; a = a.parent) bad.add(a);
+    }
+  });
+  root.updateMatrixWorld(true);
+  for (const g of groups) {
+    if (bad.has(g) || !g.parent) continue;
+    // topmost static subtree only
+    if (g.parent !== root && !bad.has(g.parent)) continue;
+    const parent = g.parent;
+    const meshes: THREE.Object3D[] = [];
+    g.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) meshes.push(o);
+    });
+    for (const m of meshes) parent.attach(m);
+    parent.remove(g);
+  }
+}
+
 export function makeRig(root: THREE.Group, parts: Record<string, THREE.Object3D>, poses: PoseTable, apply: Rig['apply']): Rig {
+  if (!(globalThis as { __NO_MERGE?: boolean }).__NO_MERGE) {
+    mergeStatic(root);
+    collapseStatic(root, parts, poses, apply);
+    mergeStatic(root);
+  }
   const meshes: THREE.Mesh[] = [];
   const orig: THREE.Material[] = [];
   root.traverse((o) => {

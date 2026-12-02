@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { G, mat, glow, mesh, grp, makeRig, type Rig } from './shared';
+import { G, mat, glow, mesh, grp, keep, makeRig, type Rig } from './shared';
 
 /** Swamp lurker: a hulking amphibian that hides submerged. Origin at feet (waterline). */
 export function createLurkerModel(): Rig {
@@ -37,7 +37,7 @@ export function createLurkerModel(): Rig {
     mesh(G.sphere(0.17, 9, 7), eyeM, s * 0.3, 0.32, 0.12, head);
     mesh(G.box(0.03, 0.2, 0.03), black, s * 0.3, 0.33, 0.27, head);
   }
-  const sac = mesh(G.sphere(0.3, 9, 7), slime, 0, -0.24, 0.36, head);
+  const sac = keep(mesh(G.sphere(0.3, 9, 7), slime, 0, -0.24, 0.36, head));
   sac.userData.noTint = false;
 
   const mkArm = (s: number) => {

@@ -12,8 +12,9 @@ import type { BossStatus, EnemyContext } from './EnemyTypes';
 
 export type { EnemyContext, BossStatus } from './EnemyTypes';
 
-const SLEEP_DIST = 120;
-const HIDE_DIST = 180;
+const SLEEP_DIST = 100;
+const HIDE_DIST = 90;
+const SHADOW_DIST = 45;
 
 function hash(s: string): number {
   let h = 2166136261;
@@ -159,6 +160,7 @@ export class EnemyManager implements EnemyHost {
       const d2 = dx * dx + dz * dz;
       const awake = d2 < SLEEP_DIST * SLEEP_DIST;
       e.setVisible(d2 < HIDE_DIST * HIDE_DIST);
+      e.setShadow(d2 < SHADOW_DIST * SHADOW_DIST);
       if (awake || e.state === 'dead') {
         this.awake.push(e);
         if (e.state === 'windup' || e.state === 'active') this.attackSlots++;
@@ -177,8 +179,9 @@ export class EnemyManager implements EnemyHost {
       }
       const dx = b.position.x - P.x;
       const dz = b.position.z - P.z;
-      const near = dx * dx + dz * dz < 170 * 170 || b.fighting;
+      const near = dx * dx + dz * dz < 110 * 110 || b.fighting;
       b.setVisible(near);
+      b.setShadow(dx * dx + dz * dz < 70 * 70);
       b.update(dt, time, near);
       if (b.fighting && b.alive) {
         active = b.status;

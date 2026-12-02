@@ -138,6 +138,8 @@ const _p = new THREE.Vector3();
  * Box / cylinder / cone positions are the BASE centre; sphere / blob positions are the centre.
  */
 export class Builder {
+  /** when true, new geometry uses fewer segments / blob detail 0 (distant LOD) */
+  static lowPoly = false;
   private parts: THREE.BufferGeometry[] = [];
   /** number of parts that carry tint=1 (see FoliageOpts.tint) */
   private tintFlags: number[] = [];
@@ -194,12 +196,12 @@ export class Builder {
     return this.add(g, col, p, r, 1, tint);
   }
   cyl(rt: number, rb: number, h: number, seg: number, col: ColorSpec, p: V3 = [0, 0, 0], r: V3 = [0, 0, 0], tint = false, openEnded = false): this {
-    const g = new THREE.CylinderGeometry(rt, rb, h, seg, 1, openEnded);
+    const g = new THREE.CylinderGeometry(rt, rb, h, Builder.lowPoly ? Math.min(seg, 5) : seg, 1, openEnded);
     g.translate(0, h / 2, 0);
     return this.add(g, col, p, r, 1, tint);
   }
   cone(rad: number, h: number, seg: number, col: ColorSpec, p: V3 = [0, 0, 0], r: V3 = [0, 0, 0], tint = false): this {
-    const g = new THREE.ConeGeometry(rad, h, seg, 1);
+    const g = new THREE.ConeGeometry(rad, h, Builder.lowPoly ? Math.min(seg, 5) : seg, 1);
     g.translate(0, h / 2, 0);
     return this.add(g, col, p, r, 1, tint);
   }
@@ -208,7 +210,7 @@ export class Builder {
   }
   /** Lumpy icosphere (canopy / bush / rock). */
   blob(rad: number, col: ColorSpec, p: V3, s: V3 | number = 1, lump = 0.25, detail = 1, seed = 0, tint = false): this {
-    const g = new THREE.IcosahedronGeometry(rad, detail);
+    const g = new THREE.IcosahedronGeometry(rad, Builder.lowPoly ? 0 : detail);
     const pos = g.attributes.position as THREE.BufferAttribute;
     // displace by a shared per-direction hash so coincident vertices stay welded
     for (let i = 0; i < pos.count; i++) {
@@ -223,6 +225,14 @@ export class Builder {
   }
   /** Tapered tube along points (parallel-transport frames). */
   tube(pts: V3[], radii: number[], seg: number, col: ColorSpec, tint = false, cap = true): this {
+    if (Builder.lowPoly) {
+      seg = Math.min(seg, 4);
+      if (pts.length > 4) {
+        const keep = [0, Math.floor(pts.length / 3), Math.floor((pts.length * 2) / 3), pts.length - 1];
+        radii = keep.map((i) => radii[i]);
+        pts = keep.map((i) => pts[i]);
+      }
+    }
     const n = pts.length;
     const pos: number[] = [];
     const idx: number[] = [];
@@ -310,21 +320,22 @@ interface CullItem {
   z: number;
   r: number;
   maxDist: number;
+  minDist: number;
 }
 /** Distance-based visibility for chunked instance meshes (keeps draw calls and triangles down). */
 export class Culler {
   items: CullItem[] = [];
   private t = 0;
-  register(obj: THREE.Object3D, x: number, z: number, r: number, maxDist: number): void {
-    this.items.push({ obj, x, z, r, maxDist });
+  register(obj: THREE.Object3D, x: number, z: number, r: number, maxDist: number, minDist = 0): void {
+    this.items.push({ obj, x, z, r, maxDist, minDist });
   }
   update(dt: number, p: THREE.Vector3, force = false): void {
     this.t -= dt;
     if (this.t > 0 && !force) return;
     this.t = 0.2;
     for (const it of this.items) {
-      const d = Math.hypot(it.x - p.x, it.z - p.z) - it.r;
-      it.obj.visible = d < it.maxDist;
+      const dc = Math.hypot(it.x - p.x, it.z - p.z);
+      it.obj.visible = dc - it.r < it.maxDist && dc + it.r >= it.minDist;
     }
   }
 }
@@ -333,6 +344,7 @@ export class Culler {
 export interface ScatterOpts {
   cell?: number;
   maxDist?: number;
+  minDist?: number;
   cast?: boolean;
   receive?: boolean;
 }
@@ -379,7 +391,7 @@ export class Scatter {
       mesh.matrixAutoUpdate = false;
       mesh.computeBoundingSphere();
       ctx.group.add(mesh);
-      if (this.opts.maxDist) ctx.culler.register(mesh, mesh.boundingSphere!.center.x, mesh.boundingSphere!.center.z, mesh.boundingSphere!.radius, this.opts.maxDist);
+      if (this.opts.maxDist) ctx.culler.register(mesh, mesh.boundingSphere!.center.x, mesh.boundingSphere!.center.z, mesh.boundingSphere!.radius, this.opts.maxDist, this.opts.minDist ?? 0);
       out.push(mesh);
     }
     void cell;
@@ -759,3 +771,25 @@ const _up = new THREE.Vector3(0, 1, 0);
 
 /** Yaw (rotation.y) that makes local +Z point from (x,z) towards (tx,tz). */
 export const faceTo = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z);
+
+/** Two-level LOD scatter: full geometry up close, a low-poly copy further out. Same add/build API as Scatter. */
+export class LodScatter {
+  private near: Scatter;
+  private far: Scatter;
+  constructor(make: () => THREE.BufferGeometry, mat: THREE.Material, opts: ScatterOpts & { maxDist: number }, nearDist = 120) {
+    opts = { ...opts, cell: Math.min(opts.cell ?? 60, 64) };
+    this.near = new Scatter(make(), mat, { ...opts, maxDist: nearDist + 20 });
+    Builder.lowPoly = true;
+    const lowGeo = make();
+    Builder.lowPoly = false;
+    this.far = new Scatter(lowGeo, mat, { ...opts, minDist: nearDist, maxDist: opts.maxDist });
+  }
+  add(x: number, y: number, z: number, rotY = 0, sx = 1, sy = sx, sz = sx, color?: THREE.ColorRepresentation | THREE.Color, tx = 0, tz = 0): void {
+    this.near.add(x, y, z, rotY, sx, sy, sz, color, tx, tz);
+    this.far.add(x, y, z, rotY, sx, sy, sz, color, tx, tz);
+  }
+  build(ctx: Ctx): void {
+    this.near.build(ctx);
+    this.far.build(ctx);
+  }
+}

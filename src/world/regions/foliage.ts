@@ -87,6 +87,10 @@ export function mediumTree(seed: number, canopy: [string, string] = ['#2e7d3a', 
 /** Tiered pine / fir. */
 export function pineTree(seed: number, cols: [string, string] = ['#1f5e3a', '#5fae5a'], h = 13): THREE.BufferGeometry {
   const B = new Builder(seed);
+  if (Builder.lowPoly) {
+    B.cone(2.6, h * 0.95, 5, cols, V(0, h * 0.08, 0), [0, 0, 0], true);
+    return B.build();
+  }
   B.cyl(0.28, 0.5, h * 0.35, 6, BARK);
   const tiers = 5;
   for (let i = 0; i < tiers; i++) {
@@ -164,7 +168,6 @@ export function flower(h = 0.55, headR = 0.14): THREE.BufferGeometry {
   B.cyl(0.02, 0.03, h, 4, ['#2a6e2a', '#5fb04a']);
   B.cone(0.13, 0.12, 4, '#3a8a3a', V(0.0, h * 0.35, 0), [0, 0.5, 0.0]);
   B.sphere(headR, 0, '#ffffff', V(0, h + 0.02, 0), V(1, 0.55, 1), true);
-  B.sphere(headR * 0.45, 0, '#ffd23a', V(0, h + 0.1, 0), 1);
   return B.build();
 }
 
@@ -287,20 +290,18 @@ export function mossStrands(n = 6, len = 2.4, seed = 1): THREE.BufferGeometry {
 
 export function sunflower(): THREE.BufferGeometry {
   const B = new Builder(81);
-  B.cyl(0.035, 0.06, 1.7, 5, ['#2a6a28', '#5aa83a']);
+  B.cyl(0.04, 0.06, 1.7, 4, ['#2a6a28', '#5aa83a']);
   B.cone(0.3, 0.12, 4, '#3a8a30', [0.18, 0.7, 0], [0, 0, -1.1], false);
-  B.cone(0.26, 0.1, 4, '#3a8a30', [-0.16, 1.05, 0], [0, 0, 1.1], false);
-  B.add(new THREE.CylinderGeometry(0.44, 0.44, 0.07, 12), '#f4b814', [0, 1.78, 0.04], [Math.PI / 2 - 0.5, 0, 0], 1, true);
-  B.add(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 12), '#ffd83a', [0, 1.78, 0.045], [Math.PI / 2 - 0.5, 0.26, 0], 1, true);
-  B.add(new THREE.CylinderGeometry(0.2, 0.2, 0.11, 8), '#5a3a1a', [0, 1.78, 0.07], [Math.PI / 2 - 0.5, 0, 0]);
+  B.add(new THREE.CylinderGeometry(0.44, 0.44, 0.07, 8), '#f4b814', [0, 1.78, 0.04], [Math.PI / 2 - 0.5, 0, 0], 1, true);
+  B.add(new THREE.CylinderGeometry(0.2, 0.2, 0.11, 6), '#5a3a1a', [0, 1.78, 0.07], [Math.PI / 2 - 0.5, 0, 0]);
   return B.build();
 }
 
 export function wheat(h = 1.0): THREE.BufferGeometry {
   const B = new Builder(82);
   B.jitter = 0.1;
-  for (let i = 0; i < 5; i++) {
-    const a = i * 1.26;
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1;
     const hh = h * (0.85 + hash2(i, 2) * 0.3);
     B.cyl(0.012, 0.022, hh, 3, ['#9a8a38', '#d8c060'], [Math.cos(a) * 0.1, 0, Math.sin(a) * 0.1], [Math.sin(a) * 0.14, 0, Math.cos(a) * 0.14], true);
     B.cone(0.05, 0.22, 4, ['#d8a838', '#f4d870'], [Math.cos(a) * 0.1 + Math.sin(a) * 0.14 * hh, hh - 0.08, Math.sin(a) * 0.1 + Math.cos(a) * 0.14 * hh], [Math.sin(a) * 0.14, 0, Math.cos(a) * 0.14], true);
@@ -316,8 +317,8 @@ export function swampTree(seed: number, dead = false): THREE.BufferGeometry {
   const pts = trunkPath(h, 1.6, seed, 7, lean);
   const bark: [string, string] = ['#2a2420', '#5a4a3c'];
   B.tube(pts, [0.95, 0.8, 0.62, 0.5, 0.38, 0.26, 0.14], 7, bark);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU + seed;
+  for (let i = 0; i < (Builder.lowPoly ? 3 : 6); i++) {
+    const a = (i / (Builder.lowPoly ? 3 : 6)) * TAU + seed;
     const r = 3.2 + hash2(seed, i) * 1.8;
     B.tube([[Math.cos(a) * 0.5, 1.6, Math.sin(a) * 0.5], [Math.cos(a) * r * 0.55, 1.3, Math.sin(a) * r * 0.55], [Math.cos(a) * r, -0.5, Math.sin(a) * r]], [0.42, 0.3, 0.14], 5, bark);
   }
@@ -331,18 +332,18 @@ export function swampTree(seed: number, dead = false): THREE.BufferGeometry {
     B.tube([sp, [(sp[0] + ex) / 2, (sp[1] + ey) / 2 + 0.5, (sp[2] + ez) / 2], [ex, ey, ez]], [0.3, 0.22, 0.08], 5, bark);
     if (!dead) {
       B.blob(2.5, ['#1c3a30', '#4f8a5a'], [ex, ey + 0.6, ez], [1.3, 0.55, 1.3], 0.22, 1, seed + i, true);
-      B.add(mossStrands(5, 2.8, seed + i), ['#9ad870', '#3f7a46'], [ex, ey - 0.3, ez], [0, 0, 0], 1, true);
+      if (!Builder.lowPoly) B.add(mossStrands(5, 2.8, seed + i), ['#9ad870', '#3f7a46'], [ex, ey - 0.3, ez], [0, 0, 0], 1, true);
     } else {
       B.tube([[ex, ey, ez], [ex + Math.cos(a) * 1.2, ey + 1.2, ez + Math.sin(a) * 1.2], [ex + Math.cos(a) * 2, ey + 2.4, ez + Math.sin(a) * 2]], [0.1, 0.07, 0.03], 4, bark);
     }
   }
   if (!dead) {
     B.blob(3.2, ['#1c3a30', '#4f8a5a'], [top[0], h + 0.6, top[2]], [1.4, 0.55, 1.4], 0.22, 1, seed + 20, true);
-    B.add(mossStrands(8, 3.2, seed + 9), ['#9ad870', '#3f7a46'], [top[0], h - 0.2, top[2]], [0, 0, 0], 1, true);
+    if (!Builder.lowPoly) B.add(mossStrands(8, 3.2, seed + 9), ['#9ad870', '#3f7a46'], [top[0], h - 0.2, top[2]], [0, 0, 0], 1, true);
   }
   // glowing shelf fungi
   B.glowNext = 0.9;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < (Builder.lowPoly ? 0 : 4); i++) {
     const t = 0.15 + i * 0.16;
     const p = pts[Math.round(t * 6)];
     const a = hash2(seed, i + 30) * TAU;

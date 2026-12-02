@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { REGIONS } from '../../core/types';
 import { fbm } from '../../core/noise';
 import { regionAt } from '../Terrain';
-import { Builder, Motes, Scatter, StaticBatch, TAU, boxCollider, createFlames, faceTo, glowPoints, hash2, okSolid, pick, regionFade, rr, sample, trunkCollider, type Ctx } from './common';
+import { Builder, LodScatter, Motes, Scatter, StaticBatch, TAU, boxCollider, createFlames, faceTo, glowPoints, hash2, okSolid, pick, regionFade, rr, sample, trunkCollider, type Ctx } from './common';
 import { addBlocker, pathClearance } from './layout';
 import { bush, fenceSegment, flower, giantTree, grassTuft, mats, mediumTree, pineTree, rimSample, rock, spire, sunflower, tangentRot, wheat } from './foliage';
 import { anvil, barn, boulder, bannerCloth, bannerPole, barrel, column, cottage, crate, hayBale, lampPost, marketStall, sack, scarecrow, smithy, towerRuin, well, windmillSails, windmillTower, fireBase, tent, STONE, signpost } from '../props/structures';
@@ -219,7 +219,7 @@ export function buildPlains(ctx: Ctx): void {
   }
 
   // ------------------------------------------------------------------ scatter: trees, fields, grass, flowers
-  const oaks = [mediumTree(201, ['#4a9a30', '#b8e050']), mediumTree(202, ['#5aa030', '#e0e060']), mediumTree(203, ['#3a8a38', '#98d858'])].map((g) => new Scatter(g, mats.treeSmall(), { cell: 90, maxDist: 280, cast: true }));
+  const oaks = [() => mediumTree(201, ['#4a9a30', '#b8e050']), () => mediumTree(202, ['#5aa030', '#e0e060']), () => mediumTree(203, ['#3a8a38', '#98d858'])].map((g) => new LodScatter(g, mats.treeSmall(), { cell: 90, maxDist: 300, cast: true }, 100));
   sample(
     ctx,
     R.center[0],
@@ -258,9 +258,9 @@ export function buildPlains(ctx: Ctx): void {
   }, { region: inPlains, solid: true });
 
   // sunflower + wheat fields (organic ellipses)
-  const sunflowers = new Scatter(sunflower(), mats.plant(), { cell: 40, maxDist: 110 });
-  const wheats = new Scatter(wheat(1.1), mats.plant(), { cell: 40, maxDist: 90 });
-  const wheats2 = new Scatter(wheat(0.75), mats.plant(), { cell: 40, maxDist: 90 });
+  const sunflowers = new Scatter(sunflower(), mats.plant(), { cell: 32, maxDist: 80 });
+  const wheats = new Scatter(wheat(1.1), mats.plant(), { cell: 32, maxDist: 70 });
+  const wheats2 = new Scatter(wheat(0.75), mats.plant(), { cell: 32, maxDist: 70 });
   const fields: [number, number, number, number, 's' | 'w'][] = [
     [-60, 100, 34, 22, 's'],
     [72, -28, 26, 20, 's'],
@@ -273,7 +273,7 @@ export function buildPlains(ctx: Ctx): void {
   ];
   const fenceGeo = fenceSegment(2.4);
   const fenceB = new StaticBatch(ctx, 80);
-  const sp = 1.15 / Math.sqrt(ctx.density);
+  const sp = 1.45 / Math.sqrt(ctx.density);
   for (const [fx, fz, rx, rz, kind] of fields) {
     for (let j = -Math.ceil(rz * 1.3 / sp); j <= Math.ceil(rz * 1.3 / sp); j++)
       for (let i = -Math.ceil(rx * 1.3 / sp); i <= Math.ceil(rx * 1.3 / sp); i++) {
@@ -315,8 +315,8 @@ export function buildPlains(ctx: Ctx): void {
   }, { region: inPlains, solid: false });
 
   // rim: trees + rocks on the mountains
-  const pines = [pineTree(231, ['#2a6a3a', '#7ab860'], 14), pineTree(232, ['#3a7a3a', '#9ad070'], 11)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 120, maxDist: 330 }));
-  rimSample(ctx, 'plains', 0.0, 0.5, 8, (x, z, h, m, rnd) => {
+  const pines = [() => pineTree(231, ['#2a6a3a', '#7ab860'], 14), () => pineTree(232, ['#3a7a3a', '#9ad070'], 11)].map((g) => new LodScatter(g, mats.treeSmall(), { cell: 120, maxDist: 320 }, 100));
+  rimSample(ctx, 'plains', 0.0, 0.5, 10, (x, z, h, m, rnd) => {
     if (rnd() < 0.3) return;
     const s = rr(rnd, 1, 2) * (m < 0.1 ? 1.3 : 1);
     pines[Math.floor(rnd() * 2)].add(x, h - 0.4, z, rnd() * TAU, s, s * rr(rnd, 0.9, 1.3), s, pick(rnd, ['#ffffff', '#e8ffc8']));

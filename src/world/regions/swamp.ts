@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { REGIONS } from '../../core/types';
 import { fbm } from '../../core/noise';
 import { regionAt, RIDGES, waterLevel } from '../Terrain';
-import { Builder, Motes, Scatter, StaticBatch, TAU, boxCollider, createFlames, faceTo, glowPoints, hash2, okSolid, pick, regionFade, rr, sample, trunkCollider, type Ctx } from './common';
+import { Builder, LodScatter, Motes, Scatter, StaticBatch, TAU, boxCollider, createFlames, faceTo, glowPoints, hash2, okSolid, pick, regionFade, rr, sample, trunkCollider, type Ctx } from './common';
 import { addBlocker, PATHS, pathClearance } from './layout';
 import { fern, glowBloom, glowLily, grassTuft, mats, mushroom, pineTree, reeds, rimSample, rock, spire, swampTree } from './foliage';
 import { createWater } from './water';
@@ -32,7 +32,7 @@ export function buildSwamp(ctx: Ctx): void {
   createWater(ctx, { level: WL, cx: -270, cz: -10, half: 170, res: 512, shallow: '#4aa88a', deep: '#14463e', foam: '#c8ffe8', glow: '#2affc0', glowAmount: 0.14, maxDepth: 3, opacity: 0.9, region: inSwamp });
 
   // ------------------------------------------------------------------ trees
-  const trees = [swampTree(1), swampTree(2), swampTree(3), swampTree(4, true)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 100, maxDist: 250, cast: true }));
+  const trees = [() => swampTree(1), () => swampTree(2), () => swampTree(3), () => swampTree(4, true)].map((g) => new LodScatter(g, mats.treeSmall(), { cell: 60, maxDist: 230, cast: true }, 55));
   const treeTints = ['#ffffff', '#ffffff', '#d8ffe8', '#e8d8ff', '#ffe8d8'];
   sample(
     ctx,
@@ -50,15 +50,15 @@ export function buildSwamp(ctx: Ctx): void {
     { region: inSwamp, solid: true }
   );
   // rim trees
-  const rimT = [swampTree(5, true), swampTree(6)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 120, maxDist: 320 }));
-  rimSample(ctx, 'swamp', 0.0, 0.7, 9, (x, z, h, m, rnd) => {
+  const rimT = [() => swampTree(5, true), () => swampTree(6)].map((g) => new LodScatter(g, mats.treeSmall(), { cell: 120, maxDist: 250 }, 80));
+  rimSample(ctx, 'swamp', 0.0, 0.7, 11, (x, z, h, m, rnd) => {
     if (rnd() < 0.4) return;
     const s = rr(rnd, 1, 1.9);
     rimT[Math.floor(rnd() * 2)].add(x, h - 0.3, z, rnd() * TAU, s, s, s, pick(rnd, treeTints));
     if (m > 0.4 && okSolid(x, z, 1)) trunkCollider(ctx, x, z, 0.8 * s, 7);
   });
-  const pines = [pineTree(61, ['#142a24', '#3a6a52'], 14), pineTree(62, ['#1c3a30', '#4a8a62'], 11)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 120, maxDist: 320 }));
-  rimSample(ctx, 'swamp', 0.0, 0.45, 8, (x, z, h, m, rnd) => {
+  const pines = [() => pineTree(61, ['#142a24', '#3a6a52'], 14), () => pineTree(62, ['#1c3a30', '#4a8a62'], 11)].map((g) => new LodScatter(g, mats.treeSmall(), { cell: 120, maxDist: 250 }, 80));
+  rimSample(ctx, 'swamp', 0.0, 0.45, 10, (x, z, h, m, rnd) => {
     if (rnd() < 0.35) return;
     const s = rr(rnd, 1, 2);
     pines[Math.floor(rnd() * 2)].add(x, h - 0.4, z, rnd() * TAU, s, s, s, pick(rnd, treeTints));

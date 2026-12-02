@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { G, mat, glow, mesh, grp, makeRig, swing, type Rig } from './shared';
+import { G, mat, glow, mesh, grp, keep, makeRig, swing, type Rig } from './shared';
 
 /** The Prism Colossus (~5.5 m): a crystal golem wrapped in carved stone armour that shatters in the last phase. */
 export function createColossusModel(): Rig {
@@ -17,7 +17,7 @@ export function createColossusModel(): Rig {
   mesh(G.cyl(1.55, 0.95, 2.3, 6), cry, 0, 0.9, 0, body);
   mesh(G.oct(1.0, 0), cryL, 0, -0.3, 0, body, 1.3, 0.9, 1.0);
   // heart core, visible between armour plates
-  const core = mesh(G.sphere(0.5, 12, 9), coreM, 0, 1.0, 0.85, body);
+  const core = keep(mesh(G.sphere(0.5, 12, 9), coreM, 0, 1.0, 0.85, body));
   mesh(G.sphere(1.0, 10, 8), glow('#ff6af0', 0.22, true), 0, 1.0, 0.85, body);
   // crystal spikes growing from the back and shoulders
   for (let i = 0; i < 9; i++) {

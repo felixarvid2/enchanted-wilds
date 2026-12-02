@@ -889,4 +889,12 @@ export class Enemy implements Damageable {
   setVisible(v: boolean): void {
     this.obj.visible = v && !this.hidden;
   }
+
+  private shadowOn = true;
+  /** Only nearby enemies cast shadows. */
+  setShadow(on: boolean): void {
+    if (on === this.shadowOn) return;
+    this.shadowOn = on;
+    for (const m of this.rig.meshes) m.castShadow = on;
+  }
 }

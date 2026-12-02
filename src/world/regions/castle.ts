@@ -481,9 +481,9 @@ export function buildCastle(ctx: Ctx): void {
 
   // ------------------------------------------------------------------ plateau grass, flowers, rim scatter
   {
-    const grass = new Scatter(grassTuft(0.55, ['#4a7a52', '#b0dc88']), mats.grass(), { cell: 32, maxDist: 50 });
+    const grass = new Scatter(grassTuft(0.55, ['#4a7a52', '#b0dc88']), mats.grass(), { cell: 32, maxDist: 40 });
     const fl = new Scatter(flower(0.45, 0.13), mats.plant(), { cell: 40, maxDist: 80 });
-    sample(ctx, CX, CZ, 100, 1.9, (x, z, h, rnd) => {
+    sample(ctx, CX, CZ, 100, 2.6, (x, z, h, rnd) => {
       if (z > -176 || pathClearance(x, z) < 1.2) return;
       const s = rr(rnd, 0.7, 1.3);
       grass.add(x, h, z, rnd() * TAU, s, s, s, pick(rnd, ['#ffffff', '#ffd8ff', '#d0e8c0']));

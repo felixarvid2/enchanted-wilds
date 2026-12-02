@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Physics } from '../Physics';
+import { REGIONS } from '../../core/types';
 import type { Quality } from '../../core/Settings';
 import { BOSSES, CHESTS, DOORS, NPCS, PICKUPS, SPAWNS, SWITCHES } from '../WorldData';
 import { Culler, pxU, qualityDensity, timeU, type Ctx } from './common';
@@ -46,6 +47,7 @@ export function buildRegions(rc: RegionBuildContext): BuiltRegion[] {
     ['castle', buildCastle],
   ];
   const culler = new Culler();
+  const groups: { g: THREE.Group; cx: number; cz: number; r: number }[] = [];
   const updaters: Ctx['updaters'] = [];
   for (const [name, fn] of builders) {
     const group = new THREE.Group();
@@ -57,12 +59,15 @@ export function buildRegions(rc: RegionBuildContext): BuiltRegion[] {
       console.error(`[regions] ${name} failed`, err);
     }
     rc.scene.add(group);
+    const reg = REGIONS[name as keyof typeof REGIONS];
+    groups.push({ g: group, cx: reg.center[0], cz: reg.center[1], r: reg.radius + (name === 'castle' ? 200 : 130) });
   }
   let first = true;
   out.push({
     update(time, dt, playerPos) {
       timeU.value = time;
       pxU.value = (window.innerHeight * Math.min(window.devicePixelRatio || 1, rc.quality === 'low' ? 1 : rc.quality === 'medium' ? 1.5 : 2)) / (2 * Math.tan((60 * Math.PI) / 360));
+      for (const o of groups) o.g.visible = Math.hypot(playerPos.x - o.cx, playerPos.z - o.cz) < o.r;
       culler.update(dt, playerPos, first);
       first = false;
       for (const u of updaters) u(time, dt, playerPos);

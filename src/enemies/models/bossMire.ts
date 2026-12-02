@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { G, mat, glow, mesh, grp, makeRig, type Rig } from './shared';
+import { G, mat, glow, mesh, grp, keep, makeRig, type Rig } from './shared';
 
 /** Morwen the Mire Queen (~4 m): a swamp witch hovering above a giant lily / root throne. */
 export function createMireQueenModel(): Rig {
@@ -10,9 +10,9 @@ export function createMireQueenModel(): Rig {
   const petalD = mat('#e070b0');
   const wood = mat('#4a3322');
   const woodL = mat('#6a4a30');
-  const robe = mat('#2a6a5c');
+  const robe = mat('#2a6a5c'); robe.userData.noMerge = true;
   const robeD = mat('#1c4a44');
-  const skin = mat('#bfe6b4');
+  const skin = mat('#bfe6b4'); skin.userData.noMerge = true;
   const hairM = mat('#2f7a3a');
   const teal = glow('#7ffff0');
   const bloomM = mat('#7ffff0', { emissive: '#30e8d0', ei: 0.9 });
@@ -69,7 +69,7 @@ export function createMireQueenModel(): Rig {
   const hair: THREE.Mesh[] = [];
   for (let i = 0; i < 7; i++) {
     const x = (i - 3) * 0.1;
-    hair.push(mesh(G.tube([[x, 0.2, -0.2], [x * 2.5, -0.5, -0.45], [x * 3, -1.4, -0.4], [x * 3.5, -2.2, -0.2]], 0.045, 10, 5), hairM, 0, 0, 0, head));
+    hair.push(keep(mesh(G.tube([[x, 0.2, -0.2], [x * 2.5, -0.5, -0.45], [x * 3, -1.4, -0.4], [x * 3.5, -2.2, -0.2]], 0.045, 10, 5), hairM, 0, 0, 0, head)));
   }
   // arms
   const mkArm = (s: number) => {
@@ -85,7 +85,7 @@ export function createMireQueenModel(): Rig {
   // staff in the right hand
   const staff = grp(armR, 0, -0.85, 0);
   mesh(G.cyl(0.04, 0.05, 2.6, 6), wood, 0, 0.3, 0, staff);
-  const orb = mesh(G.sphere(0.24, 10, 8), teal, 0, 1.7, 0, staff);
+  const orb = keep(mesh(G.sphere(0.24, 10, 8), teal, 0, 1.7, 0, staff));
   mesh(G.sphere(0.5, 10, 8), glow('#40ffd8', 0.25, true), 0, 1.7, 0, staff);
   for (let i = 0; i < 4; i++) mesh(G.cone(0.04, 0.4, 4), wood, Math.sin(i * 1.57) * 0.18, 1.55, Math.cos(i * 1.57) * 0.18, staff).rotation.set(Math.cos(i * 1.57) * 0.4, 0, -Math.sin(i * 1.57) * 0.4);
 

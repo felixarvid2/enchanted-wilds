@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { G, mat, glow, mesh, grp, makeRig, type Rig } from './shared';
+import { G, mat, glow, mesh, grp, keep, makeRig, type Rig } from './shared';
 
 /** Crystal wisp: a floating cluster of crystals around a glowing core. Origin at the base (hover offset applied by owner). */
 export function createSpriteModel(color: string, core: string): Rig {
@@ -7,9 +7,9 @@ export function createSpriteModel(color: string, core: string): Rig {
   const cry = mat(color, { emissive: color, ei: 0.55, rough: 0.25, metal: 0.2 });
   const cryD = mat(new THREE.Color(color).multiplyScalar(0.7).getStyle(), { emissive: color, ei: 0.35, rough: 0.3 });
   const body = grp(root, 0, 0.8, 0);
-  const coreM = mesh(G.oct(0.34, 0), cry, 0, 0, 0, body, 0.8, 1.5, 0.8);
+  const coreM = keep(mesh(G.oct(0.34, 0), cry, 0, 0, 0, body, 0.8, 1.5, 0.8));
   mesh(G.sphere(0.11, 8, 6), glow(core), 0, 0, 0, body);
-  const halo = mesh(G.sphere(0.62, 12, 9), glow(color, 0.1, true), 0, 0, 0, body);
+  const halo = keep(mesh(G.sphere(0.62, 12, 9), glow(color, 0.1, true), 0, 0, 0, body));
   halo.userData.noTint = true;
   // pair of small face-like glints
   for (const s of [-1, 1]) mesh(G.sphere(0.05, 6, 5), glow('#ffffff'), s * 0.1, 0.1, 0.22, body, 1, 1.4, 0.6);
@@ -46,6 +46,6 @@ export function createSpriteModel(color: string, core: string): Rig {
     halo.scale.setScalar(1 + c.charge * 0.9);
     body.position.y = 0.8 + Math.sin(t * 2.2) * 0.08;
     body.position.z = c.lunge * 0.3;
-    for (let i = 0; i < shards.length; i++) shards[i].scale.setScalar(1 + c.charge * 0.35);
+    orbit.scale.setScalar(1 + c.charge * 0.35);
   });
 }

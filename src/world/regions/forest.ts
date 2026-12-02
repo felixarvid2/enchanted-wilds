@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { REGIONS } from '../../core/types';
 import { fbm } from '../../core/noise';
 import { regionAt } from '../Terrain';
-import { Motes, Scatter, StaticBatch, TAU, boxCollider, createFlames, glowPoints, hash2, okSolid, pick, regionFade, rr, sample, trunkCollider, type Ctx } from './common';
+import { LodScatter, Motes, Scatter, StaticBatch, TAU, boxCollider, createFlames, glowPoints, hash2, okSolid, pick, regionFade, rr, sample, trunkCollider, type Ctx } from './common';
 import { addBlocker, pathClearance, STREAMS, streamClearance } from './layout';
 import { bush, fern, flower, giantTree, grassTuft, lilyPad, mats, mediumTree, mushroom, pineTree, reeds, rimSample, rock, spire, tangentRot } from './foliage';
 import { createWater } from './water';
@@ -33,8 +33,8 @@ export function buildForest(ctx: Ctx): void {
 
   // ------------------------------------------------------------------ trees
   const canopyTints = ['#ffffff', '#ffffff', '#ffffff', '#f2ffb0', '#b8ffd0', '#ffe9a8', '#d6ffc8'];
-  const giantGeos = [giantTree(1), giantTree(2, ['#2a7a45', '#7fe08a']), giantTree(3, ['#357a30', '#b8e050'])];
-  const giants = giantGeos.map((g) => new Scatter(g, mats.tree(), { cell: 100, maxDist: 290, cast: true }));
+  const giantMk: (() => THREE.BufferGeometry)[] = [() => giantTree(1), () => giantTree(2, ['#2a7a45', '#7fe08a']), () => giantTree(3, ['#357a30', '#b8e050'])];
+  const giants = giantMk.map((g) => new LodScatter(g, mats.tree(), { cell: 100, maxDist: 300, cast: true }, 110));
   sample(
     ctx,
     CX,
@@ -50,8 +50,8 @@ export function buildForest(ctx: Ctx): void {
     },
     { region: inForest, solid: true }
   );
-  const medGeos = [mediumTree(11), mediumTree(12, ['#3a8a3a', '#a8e060']), mediumTree(13, ['#2a6a42', '#6cc070']), mediumTree(14, ['#4a8a30', '#d8e060'])];
-  const meds = medGeos.map((g) => new Scatter(g, mats.treeSmall(), { cell: 70, maxDist: 190, cast: true }));
+  const medMk: (() => THREE.BufferGeometry)[] = [() => mediumTree(11), () => mediumTree(12, ['#3a8a3a', '#a8e060']), () => mediumTree(13, ['#2a6a42', '#6cc070']), () => mediumTree(14, ['#4a8a30', '#d8e060'])];
+  const meds = medMk.map((g) => new LodScatter(g, mats.treeSmall(), { cell: 70, maxDist: 165, cast: true }, 75));
   sample(
     ctx,
     CX,
@@ -69,15 +69,15 @@ export function buildForest(ctx: Ctx): void {
   );
 
   // pines on the mountain rim
-  const pines = [pineTree(21), pineTree(22, ['#2a6a4a', '#7acc7a'], 16), pineTree(23, ['#1c5a40', '#4a9a5a'], 11)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 120, maxDist: 330, cast: false }));
-  rimSample(ctx, 'forest', 0.0, 0.62, 7.5, (x, z, h, m, rnd) => {
+  const pines = [() => pineTree(21), () => pineTree(22, ['#2a6a4a', '#7acc7a'], 16), () => pineTree(23, ['#1c5a40', '#4a9a5a'], 11)].map((g) => new LodScatter(g, mats.treeSmall(), { cell: 120, maxDist: 250, cast: false }, 90));
+  rimSample(ctx, 'forest', 0.0, 0.62, 10, (x, z, h, m, rnd) => {
     if (rnd() < 0.15 + (1 - m) * 0.1 && m < 0.05) return;
     const s = rr(rnd, 0.9, 1.9) * (m < 0.1 ? 1.4 : 1);
     pines[Math.floor(rnd() * 3)].add(x, h - 0.5, z, rnd() * TAU, s, s * rr(rnd, 0.9, 1.3), s, pick(rnd, canopyTints));
     if (m > 0.4) trunkCollider(ctx, x, z, 0.5 * s, 6);
   });
   // rim giants on lower slopes
-  const rimGiants = new Scatter(giantTree(4, ['#245f3a', '#6cc060']), mats.tree(), { cell: 120, maxDist: 360, cast: false });
+  const rimGiants = new LodScatter(() => giantTree(4, ['#245f3a', '#6cc060']), mats.tree(), { cell: 120, maxDist: 250, cast: false }, 90);
   rimSample(ctx, 'forest', 0.2, 0.75, 16, (x, z, h, m, rnd) => {
     if (rnd() < 0.2 || !okSolid(x, z, 1)) return;
     const s = rr(rnd, 0.9, 1.5);

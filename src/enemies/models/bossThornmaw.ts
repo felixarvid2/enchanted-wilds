@@ -4,9 +4,9 @@ import { G, mat, glow, mesh, grp, makeRig, swing, type Rig } from './shared';
 /** Thornmaw the Bramble Troll (~5 m): hunched mossy troll, bramble-covered back, thorny log club. */
 export function createThornmawModel(): Rig {
   const root = new THREE.Group();
-  const skin = mat('#6b9440', { emissive: '#000000', ei: 1 });
-  const skinD = mat('#4a6f30', { emissive: '#000000', ei: 1 });
-  const belly = mat('#a6bf5c', { emissive: '#000000', ei: 1 });
+  const skin = mat('#6b9440', { emissive: '#000000', ei: 1 }); skin.userData.noMerge = true;
+  const skinD = mat('#4a6f30', { emissive: '#000000', ei: 1 }); skinD.userData.noMerge = true;
+  const belly = mat('#a6bf5c', { emissive: '#000000', ei: 1 }); belly.userData.noMerge = true;
   const bark = mat('#5a3a22');
   const barkL = mat('#7a5632');
   const vine = mat('#2f6a2a');

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { G, mat, glow, mesh, grp, makeRig, swing, type Rig } from './shared';
+import { G, mat, glow, mesh, grp, keep, makeRig, swing, type Rig } from './shared';
 
 /** Malgrath the Hollow King (~3.5 m): armoured sorcerer-king, hollow floating crown, greatsword. */
 export function createHollowKingModel(): Rig {
   const root = new THREE.Group();
-  const plate = mat('#241f3d', { metal: 0.6, rough: 0.35, emissive: '#000000', ei: 1 });
-  const plateD = mat('#16122a', { metal: 0.5, rough: 0.45, emissive: '#000000', ei: 1 });
+  const plate = mat('#241f3d', { metal: 0.6, rough: 0.35, emissive: '#000000', ei: 1 }); plate.userData.noMerge = true;
+  const plateD = mat('#16122a', { metal: 0.5, rough: 0.45, emissive: '#000000', ei: 1 }); plateD.userData.noMerge = true;
   const gold = mat('#d6aa45', { metal: 0.8, rough: 0.3 });
   const cloth = mat('#4a1d6a');
   const clothD = mat('#2a0f42');
@@ -19,7 +19,7 @@ export function createHollowKingModel(): Rig {
   mesh(G.cyl(0.45, 0.5, 0.12, 10), gold, 0, -0.12, 0, body);
   mesh(G.box(0.14, 0.8, 0.03), gold, 0, 0.6, 0.42, body);
   // chest crack glow
-  const heart = mesh(G.sphere(0.16, 8, 6), vio, 0, 0.65, 0.4, body, 1, 1.6, 0.5);
+  const heart = keep(mesh(G.sphere(0.16, 8, 6), vio, 0, 0.65, 0.4, body, 1, 1.6, 0.5));
   mesh(G.box(0.5, 0.05, 0.03), gold, 0, 0.95, 0.4, body);
   // long tabard / skirt plates
   for (let i = 0; i < 7; i++) {
@@ -50,7 +50,7 @@ export function createHollowKingModel(): Rig {
     mesh(G.cone(0.07, 0.45 + (i % 2) * 0.2, 5), gold, Math.sin(a) * 0.46, 0.25, Math.cos(a) * 0.46, crown);
     mesh(G.sphere(0.05, 6, 5), vio, Math.sin(a) * 0.46, 0.55 + (i % 2) * 0.2, Math.cos(a) * 0.46, crown);
   }
-  const crownCore = mesh(G.sphere(0.34, 10, 8), vioS, 0, 0.1, 0, crown);
+  const crownCore = keep(mesh(G.sphere(0.34, 10, 8), vioS, 0, 0.1, 0, crown));
   mesh(G.circle(0.42, 24), glow('#a45cff', 0.4, true), 0, 0.02, 0, crown).rotation.x = -Math.PI / 2;
 
   const legL = grp(body, -0.28, -0.3, 0);
