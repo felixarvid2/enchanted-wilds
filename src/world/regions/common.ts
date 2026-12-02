@@ -454,7 +454,7 @@ export function sample(ctx: Ctx, cx: number, cz: number, radius: number, spacing
 // -------------------------------------------------------------------------------- particles
 const moteVert = /* glsl */ `
 uniform float uTime; uniform vec3 uCenter; uniform float uSize; uniform float uBaseY; uniform float uOpacity;
-uniform float uPx; uniform float uHeight; uniform float uSpeed; uniform float uDrift; uniform float uRise; uniform float uPointSize;
+uniform float uMaxPx; uniform float uPx; uniform float uHeight; uniform float uSpeed; uniform float uDrift; uniform float uRise; uniform float uPointSize;
 uniform vec2 uFlow;
 attribute vec4 aSeed; attribute vec3 color;
 varying vec3 vCol; varying float vA;
@@ -470,8 +470,8 @@ void main(){
   vec4 mv = modelViewMatrix * vec4(uCenter.x + p.x, y, uCenter.z + p.y, 1.0);
   gl_Position = projectionMatrix * mv;
   float tw = 0.65 + 0.35 * sin(uTime * (1.5 + aSeed.w * 2.5) + aSeed.w * 40.0);
-  gl_PointSize = uPointSize * (0.6 + aSeed.w * 0.8) * uPx / max(0.5, -mv.z);
-  vA = fade * edge * tw * uOpacity;
+  gl_PointSize = clamp(uPointSize * (0.6 + aSeed.w * 0.8) * uPx / max(0.5, -mv.z), 1.0, uMaxPx);
+  vA = fade * edge * tw * uOpacity * smoothstep(1.0, 5.0, -mv.z);
   vCol = color;
 }`;
 const moteFrag = /* glsl */ `
@@ -495,6 +495,7 @@ export interface MoteOpts {
   flow?: [number, number];
   opacity?: number;
   additive?: boolean;
+  maxPx?: number;
 }
 
 /** GPU-driven drifting particles that wrap around the player. */
@@ -526,6 +527,7 @@ export class Motes {
       uBaseY: { value: 0 },
       uOpacity: { value: 1 },
       uPx: pxU,
+      uMaxPx: { value: o.maxPx ?? 40 },
       uHeight: { value: o.height },
       uSpeed: { value: o.speed ?? 1 },
       uDrift: { value: o.drift ?? 1.5 },
@@ -588,8 +590,8 @@ export function glowPoints(list: { p: V3; color: THREE.ColorRepresentation; size
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
         float tw = 0.8 + 0.2 * sin(uTime * 2.1 + aPhase) * sin(uTime * 0.7 + aPhase * 1.7);
-        gl_PointSize = aSize * tw * uPx / max(0.5, -mv.z);
-        vA = smoothstep(2.0, 6.0, -mv.z) * (1.0 - smoothstep(110.0, 200.0, -mv.z));
+        gl_PointSize = min(aSize * tw * uPx / max(0.5, -mv.z), 200.0);
+        vA = smoothstep(3.0, 9.0, -mv.z) * (1.0 - smoothstep(110.0, 200.0, -mv.z));
         vCol = color;
       }`,
     fragmentShader: /* glsl */ `

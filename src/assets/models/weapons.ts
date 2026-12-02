@@ -87,7 +87,7 @@ function sword(id: string): THREE.Group {
     }
     case 'briar_cleaver': {
       addGrip(g, 0.26, 0.023, '#3b3020');
-      const iron = std('briarIron', '#5b6458', 0.55, 0.7);
+      const iron = std('briarIron', '#8a9684', 0.5, 0.45);
       const thorn = std('thorn', '#6fbf4a', 0.6, 0.1, { emissive: '#2a6a1a', emissiveIntensity: 0.5 });
       const bark = std('bark', '#4a3a24', 0.9);
       guard(g, 0.3, 0.15, bark, thorn, 0.03);
@@ -96,13 +96,13 @@ function sword(id: string): THREE.Group {
       const vine = std('vine', '#3f7a2a', 0.8);
       for (let i = 0; i < 6; i++) {
         const y = 0.3 + i * 0.16;
-        g.add(rotated(mesh(boxGeo(), vine, 0.2 - i * 0.012, 0.03, 0.05, 0, y, 0, false), 0, 0, i % 2 ? 0.35 : -0.35));
+        g.add(rotated(mesh(boxGeo(), vine, 0.2 - i * 0.012, 0.035, 0.075, 0, y, 0, false), 0, 0, i % 2 ? 0.35 : -0.35));
       }
       for (let i = 0; i < 9; i++) {
         const side = i % 2 ? 1 : -1;
         const y = 0.26 + i * 0.1;
-        const t = mesh(coneGeo(), thorn, 0.04, 0.12 - i * 0.004, 0.04, side * (0.1 - i * 0.004), y, 0);
-        t.rotation.z = -side * 1.3;
+        const t = mesh(coneGeo(), thorn, 0.07, 0.2 - i * 0.008, 0.07, side * (0.13 - i * 0.004), y, 0);
+        t.rotation.z = -side * 1.2;
         g.add(t);
       }
       g.add(rotated(mesh(coneGeo(), thorn, 0.05, 0.16, 0.05, 0, -0.18, 0.0), Math.PI, 0, 0));

@@ -739,11 +739,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -899,11 +894,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -1063,11 +1053,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -1198,11 +1183,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -1333,11 +1313,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -1462,11 +1437,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -1591,11 +1561,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -1720,11 +1685,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -1855,11 +1815,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -1984,11 +1939,6 @@
           0,
           0,
           0
-        ],
-        "scale": [
-          1,
-          1,
-          1
         ]
       },
       "actionProfile": {
@@ -2256,7 +2206,8 @@
           196,
           170,
           300
-        ]
+        ],
+        "attempts": 1
       },
       "classHint": "wood",
       "referencePbr": {
@@ -2518,7 +2469,8 @@
           140,
           196,
           310
-        ]
+        ],
+        "attempts": 1
       },
       "classHint": "metal",
       "referencePbr": {
@@ -2778,7 +2730,8 @@
           172,
           256,
           216
-        ]
+        ],
+        "attempts": 1
       },
       "classHint": "metal",
       "referencePbr": {
@@ -3095,7 +3048,7 @@
   },
   "gameIntegration": {
     "factory": "src/assets/models/chest.ts",
-    "generated": "src/assets/generated/treasureChest.ts",
+    "generated": "src/assets/generated/treasure_chest.ts",
     "refinement": "barrel-vault lid, tiered materials (wood/iron/royal), rivets, hinge pivot group `lid`"
   },
   "pbrExtractionHistory": [

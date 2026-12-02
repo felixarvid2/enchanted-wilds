@@ -1,6 +1,6 @@
 import { REGIONS, WORLD_HALF_SIZE, type RegionId } from '../core/types';
 import { fbm, smoothstep, clamp } from '../core/noise';
-import { STREAMS, distToPolyline } from './regions/layout';
+import { STREAMS, PATHS, distToPolyline } from './regions/layout';
 
 /**
  * Analytic terrain description: height, walkable mask, region lookup and water level.
@@ -24,6 +24,24 @@ export const GATES = {
 };
 
 const REGION_LIST = Object.values(REGIONS);
+
+const boxCache = new WeakMap<object, [number, number, number, number]>();
+/** distToPolyline with a bounding-box early out (returns Infinity when clearly out of range). */
+function distToPolylineBox(x: number, z: number, pts: [number, number][], range: number): number {
+  let b = boxCache.get(pts);
+  if (!b) {
+    b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const p of pts) {
+      b[0] = Math.min(b[0], p[0]);
+      b[1] = Math.min(b[1], p[1]);
+      b[2] = Math.max(b[2], p[0]);
+      b[3] = Math.max(b[3], p[1]);
+    }
+    boxCache.set(pts, b);
+  }
+  if (x < b[0] - range || x > b[2] + range || z < b[1] - range || z > b[3] + range) return Infinity;
+  return distToPolyline(x, z, pts);
+}
 
 /** Extra playable pockets so every placed POI (arenas, hidden spots, tower) is reachable: [x, z, radius]. */
 const POCKETS: [number, number, number][] = [
@@ -79,7 +97,7 @@ const ZONES: Zone[] = [
   { x: 305, z: 42, r: 8, blend: 8, minH: -0.2 },
   { x: 318, z: -52, r: 8, blend: 8, minH: -0.2 },
   { x: 205, z: -60, r: 5, blend: 6, minH: -0.2 },
-  { x: 298, z: 75, r: 9, blend: 8, minH: -0.2 },
+  { x: 298, z: 74, r: 9, blend: 8, minH: 0.2 },
   { x: 270, z: -10, r: 26, blend: 20, h: 0.3 },
   { x: 330, z: -10, r: 10, blend: 14, h: 0.2 },
   { x: 358, z: -10, r: 26, blend: 10, h: 0.2 },
@@ -121,6 +139,10 @@ export function playableMask(x: number, z: number): number {
   for (const p of POCKETS) {
     const d = Math.hypot(x - p[0], z - p[1]);
     best = Math.max(best, 1 - smoothstep(p[2] - 6, p[2], d));
+  }
+  for (const zn of ZONES) {
+    const d = Math.hypot(x - zn.x, z - zn.z);
+    if (d < zn.r + zn.blend) best = Math.max(best, 1 - smoothstep(zn.r * 0.95, zn.r + zn.blend * 0.5, d));
   }
   for (const c of EXTRA_TRAILS) {
     const d = distToSegment(x, z, c.from, c.to);
@@ -189,6 +211,19 @@ export function terrainHeight(x: number, z: number): number {
     const k = 1 - smoothstep(zn.r, zn.r + zn.blend, d);
     h += (zn.t - h) * k;
   }
+  // Keep trails above the water table (forest/valley) so main routes never flood.
+  {
+    const wl = waterLevel(x, z);
+    if (wl > -100) {
+      for (const p of PATHS) {
+        const d = distToPolylineBox(x, z, p.pts, p.width * 0.5 + 6);
+        if (d < p.width * 0.5 + 6) {
+          const floor = wl + 0.4;
+          if (h < floor) h += (floor - h) * (1 - smoothstep(p.width * 0.5, p.width * 0.5 + 6, d));
+        }
+      }
+    }
+  }
   // Rock ridges sealing the boss approaches (gap = door opening).
   for (const rd of RIDGES) {
     const k = 1 - smoothstep(2.5, 7.5, Math.abs(x - rd.x));
@@ -200,7 +235,7 @@ export function terrainHeight(x: number, z: number): number {
   }
   // Forest streams carve shallow riverbeds (water plane sits at 0.6).
   for (const st of STREAMS) {
-    const d = distToPolyline(x, z, st.pts);
+    const d = distToPolylineBox(x, z, st.pts, 9);
     if (d < 9) {
       const bed = 0.05 + (d / 9) * 0.25;
       const bank = bed + smoothstep(1.6, 7.5, d) * Math.max(0, h - bed);

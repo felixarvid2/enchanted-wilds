@@ -227,7 +227,7 @@ export function createWaterfall(ctx: Ctx, physics: Physics, top: [number, number
   const bh = physics.terrainHeight(bottom[0], bottom[1]);
   const base = new THREE.Vector3(bottom[0], bh, bottom[1]);
   const mist = new Motes(
-    { count: 90, size: 14, height: 5, colors: [opts.mist ?? '#e6f6ff'], pointSize: 2.6, rise: 0.12, drift: 1.2, speed: 0.6, opacity: 0.35, additive: false },
+    { count: 90, size: 14, height: 5, colors: [opts.mist ?? '#e6f6ff'], pointSize: 2.6, maxPx: 150, rise: 0.12, drift: 1.2, speed: 0.6, opacity: 0.35, additive: false },
     ctx.rand
   );
   mist.anchor = base;

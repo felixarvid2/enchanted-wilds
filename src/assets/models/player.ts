@@ -250,9 +250,9 @@ export function createPlayerModel(): CharacterModel {
   // ---------------------------------------------------------------- torso & hips
   const pelvis = mesh(sphereGeo(), clothM, 0.31, 0.2, 0.23, 0, 0, 0);
   rig.hips.add(pelvis);
-  const lower = latheMesh('hero_lower', [[0.1, -0.03], [0.155, 0.0], [0.16, 0.06], [0.155, 0.13], [0.168, 0.21]], armorM, 0.68);
+  const lower = latheMesh('hero_lower', [[0.1, -0.03], [0.165, 0.0], [0.17, 0.06], [0.165, 0.13], [0.178, 0.21]], armorM, 0.68);
   rig.spine.add(lower);
-  const upper = latheMesh('hero_upper', [[0.001, -0.2], [0.16, -0.2], [0.19, -0.12], [0.205, -0.02], [0.215, 0.08], [0.2, 0.16], [0.12, 0.22], [0.001, 0.235]], armorM, 0.68);
+  const upper = latheMesh('hero_upper', [[0.001, -0.2], [0.17, -0.2], [0.205, -0.12], [0.225, -0.02], [0.235, 0.08], [0.215, 0.16], [0.13, 0.22], [0.001, 0.235]], armorM, 0.68);
   rig.chest.add(upper);
   // gold hem trim along the bottom of the armour
   const hem = mesh(cachedGeo('hemRing', () => new THREE.TorusGeometry(0.168, 0.012, 6, 20)), trimM, 1, 0.68, 1, 0, 0.205, 0);
@@ -267,7 +267,7 @@ export function createPlayerModel(): CharacterModel {
   }
   rig.chest.add(mesh(sphereGeo(), trimM, 0.06, 0.06, 0.03, 0, 0.0, 0.155));
   // belt, buckle, studs, pouches
-  const belt = mesh(cylGeo(), leatherM, 0.34, 0.075, 0.25, 0, 0.0, 0);
+  const belt = mesh(cylGeo(), leatherM, 0.36, 0.085, 0.26, 0, 0.0, 0);
   rig.spine.add(belt); belt.position.y = 0.0;
   rig.hips.add(mesh(boxGeo(), trimM, 0.075, 0.07, 0.025, 0, 0.08, 0.128));
   for (let i = 0; i < 9; i++) {
@@ -368,21 +368,21 @@ export function createPlayerModel(): CharacterModel {
   // ---------------------------------------------------------------- arms
   const pauldrons: THREE.Group[] = [];
   for (const [sh, el, wr, s] of [[rig.shL, rig.elL, rig.wrL, 1], [rig.shR, rig.elR, rig.wrR, -1]] as const) {
-    limb(sh, 0.28, 0.046, skin, 0.042);
-    limb(sh, 0.13, 0.062, armorM, 0.06); // short sleeve
+    limb(sh, 0.28, 0.054, skin, 0.047);
+    limb(sh, 0.14, 0.076, armorM, 0.072); // short sleeve
     el.add(mesh(sphereGeo(), skin, 0.09, 0.09, 0.09, 0, 0, 0));
-    limb(el, 0.25, 0.042, skin, 0.036);
+    limb(el, 0.25, 0.05, skin, 0.042);
     // bracer: leather cylinder + gold rims
-    el.add(mesh(cylGeo(), leatherM, 0.115, 0.14, 0.115, 0, -0.14, 0));
-    el.add(mesh(cylGeo(), trimM, 0.125, 0.02, 0.125, 0, -0.07, 0, false));
-    el.add(mesh(cylGeo(), trimM, 0.12, 0.02, 0.12, 0, -0.21, 0, false));
+    el.add(mesh(cylGeo(), leatherM, 0.14, 0.15, 0.14, 0, -0.14, 0));
+    el.add(mesh(cylGeo(), trimM, 0.15, 0.02, 0.15, 0, -0.065, 0, false));
+    el.add(mesh(cylGeo(), trimM, 0.145, 0.02, 0.145, 0, -0.215, 0, false));
     // glove / fist
-    wr.add(mesh(sphereGeo(), leatherM, 0.1, 0.1, 0.1, 0, -0.04, 0.0));
+    wr.add(mesh(sphereGeo(), leatherM, 0.115, 0.115, 0.115, 0, -0.045, 0.0));
     // pauldron
     const pg = new THREE.Group();
     pg.position.set(s * 0.03, 0.04, 0);
-    pg.add(mesh(sphereGeo(), armorM, 0.2, 0.15, 0.2, 0, 0, 0));
-    const rim = mesh(cachedGeo('pauldronRim', () => new THREE.TorusGeometry(0.095, 0.011, 6, 16)), trimM, 1, 1, 1, 0, -0.02, 0, false);
+    pg.add(mesh(sphereGeo(), armorM, 0.25, 0.17, 0.25, 0, 0, 0));
+    const rim = mesh(cachedGeo('pauldronRim', () => new THREE.TorusGeometry(0.12, 0.012, 6, 16)), trimM, 1, 1, 1, 0, -0.02, 0, false);
     rim.rotation.x = Math.PI / 2;
     pg.add(rim);
     sh.add(pg);
@@ -392,17 +392,17 @@ export function createPlayerModel(): CharacterModel {
 
   // ---------------------------------------------------------------- legs
   for (const [th, kn, an] of [[rig.thL, rig.knL, rig.anL], [rig.thR, rig.knR, rig.anR]] as const) {
-    limb(th, 0.4, 0.088, clothM, 0.072);
+    limb(th, 0.4, 0.1, clothM, 0.082);
     kn.add(mesh(sphereGeo(), clothM, 0.15, 0.15, 0.15, 0, 0, 0));
-    limb(kn, 0.36, 0.07, clothM, 0.055);
-    const pad = mesh(sphereGeo(), steelM, 0.15, 0.14, 0.09, 0, 0.0, 0.07);
+    limb(kn, 0.36, 0.08, clothM, 0.062);
+    const pad = mesh(sphereGeo(), steelM, 0.13, 0.12, 0.07, 0, 0.0, 0.075);
     kn.add(pad);
     // boot: shaft + cuff + strap + foot
-    const shaft = limb(kn, 0.27, 0.078, leatherM, 0.068);
+    const shaft = limb(kn, 0.27, 0.088, leatherM, 0.075);
     shaft.position.y = -0.1;
-    kn.add(mesh(cylGeo(), leatherM, 0.19, 0.06, 0.19, 0, -0.12, 0));
-    kn.add(mesh(cylGeo(), trimM, 0.17, 0.016, 0.17, 0, -0.16, 0, false));
-    an.add(mesh(sphereGeo(), leatherM, 0.15, 0.13, 0.3, 0, -0.04, 0.06));
+    kn.add(mesh(cylGeo(), leatherM, 0.21, 0.06, 0.21, 0, -0.12, 0));
+    kn.add(mesh(cylGeo(), trimM, 0.19, 0.016, 0.19, 0, -0.16, 0, false));
+    an.add(mesh(sphereGeo(), leatherM, 0.17, 0.13, 0.32, 0, -0.04, 0.06));
     an.add(mesh(sphereGeo(), leatherM, 0.12, 0.09, 0.12, 0, -0.07, 0.17));
     an.add(mesh(cylGeo(), mat('#3b2814', 0.9), 0.14, 0.025, 0.3, 0, -0.095, 0.05, false));
   }
@@ -443,7 +443,7 @@ export function createPlayerModel(): CharacterModel {
     const a = 1 - Math.exp(-rate * Math.min(dt, 0.05));
     for (const k of KEYS) P[k] += (T[k] - P[k]) * a;
 
-    rig.root.position.y = 0; // Player owns root.position; offsets live in the body group
+    // Player owns root.position; all pose offsets live in the body group
     rig.body.position.set(0, ROLL_PIVOT_Y + P.bodyY + P.rootY, P.rootZ);
     rig.body.rotation.set(roll || P.bodyRX, spin, P.bodyRZ);
     rig.hips.rotation.set(P.hipsX, P.hipsY, P.hipsZ);
@@ -475,7 +475,7 @@ export function createPlayerModel(): CharacterModel {
       flashT -= dt;
       const k = Math.max(0, flashT / 0.2);
       for (const m of mats) {
-        m.emissive.copy(flashCol); m.emissiveIntensity = 0.9 * k + 0.0;
+        m.emissive.copy(flashCol); m.emissiveIntensity = 0.6 * k;
       }
       if (flashT <= 0) for (const m of mats) { const [c, i] = baseEmis.get(m)!; m.emissive.copy(c); m.emissiveIntensity = i; }
     }

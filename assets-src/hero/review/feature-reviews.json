@@ -1,0 +1,7 @@
+[
+ {"id":"anatomy-proportion","score":0.7,"notes":"head/torso/leg ratio matches the chibi-leaning reference (head ~0.36 m, 1.8 m total)"},
+ {"id":"face-landmark-placement","score":0.45,"notes":"eyes are present as two blobs only; no face detail at blockout level"},
+ {"id":"pose-silhouette","score":0.7,"notes":"hips/shoulder/hand pivots present; arms hang straight, reference has slight A-pose"},
+ {"id":"outfit-and-palette","score":0.2,"notes":"blockout pass renders neutral clay: red cape / blue armour / brown leather not applied yet"},
+ {"id":"cape-silhouette","score":0.55,"notes":"cape slab present behind torso but flat and untapered"}
+]

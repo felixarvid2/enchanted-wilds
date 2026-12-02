@@ -59,7 +59,8 @@ def component(base, cid, name, level, role, prim, parent, pos, dims, mat, mclass
              confidence=0.7, topologyClass=topo, topologyRationale=why or f'{role}: {topo} form chosen from reference silhouette',
              material=mat, materialLayers=[mat], fidelityTier='blockout', evidenceRefs=[ev])
     c['dimensions'] = dict(width=dims[0], height=dims[1], depth=dims[2], units='metres', confidence=0.7)
-    c['transform'] = dict(position=list(pos), rotation=list(rot), scale=[1, 1, 1])
+    # NOTE: no transform.scale on purpose: generate_threejs_factory.scale_vector() would prefer it over dimensions
+    c['transform'] = dict(position=list(pos), rotation=list(rot))
     c['attachment'] = att
     ap = c['actionProfile']
     ap['animationRole'] = anim

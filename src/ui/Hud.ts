@@ -432,7 +432,7 @@ export class Hud {
     const R = MM / 2;
     const k = (R - 4) / MM_VIEW; // px per metre
     const pp = g.player.position;
-    const theta = g.cam.yaw - Math.PI;
+    const theta = g.cam.yaw; // camera looks along (-sin yaw, -cos yaw)
     const cos = Math.cos(theta);
     const sin = Math.sin(theta);
 

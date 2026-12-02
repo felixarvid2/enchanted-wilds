@@ -307,3 +307,71 @@ export function wheat(h = 1.0): THREE.BufferGeometry {
   }
   return B.build();
 }
+
+/** Gnarled swamp tree with arching roots, drooping canopy and glowing shelf fungi. */
+export function swampTree(seed: number, dead = false): THREE.BufferGeometry {
+  const B = new Builder(seed);
+  const h = 8 + hash2(seed, 1) * 5;
+  const lean = (hash2(seed, 2) - 0.5) * 5;
+  const pts = trunkPath(h, 1.6, seed, 7, lean);
+  const bark: [string, string] = ['#2a2420', '#5a4a3c'];
+  B.tube(pts, [0.95, 0.8, 0.62, 0.5, 0.38, 0.26, 0.14], 7, bark);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU + seed;
+    const r = 3.2 + hash2(seed, i) * 1.8;
+    B.tube([[Math.cos(a) * 0.5, 1.6, Math.sin(a) * 0.5], [Math.cos(a) * r * 0.55, 1.3, Math.sin(a) * r * 0.55], [Math.cos(a) * r, -0.5, Math.sin(a) * r]], [0.42, 0.3, 0.14], 5, bark);
+  }
+  const top = pts[pts.length - 1];
+  for (let i = 0; i < (dead ? 5 : 3); i++) {
+    const a = (i / 3) * TAU + hash2(seed, 9);
+    const sp = pts[3 + (i % 3)];
+    const ex = sp[0] + Math.cos(a) * (dead ? 3.4 : 3.8);
+    const ez = sp[2] + Math.sin(a) * (dead ? 3.4 : 3.8);
+    const ey = sp[1] + 1.8 + hash2(seed, i) * 2;
+    B.tube([sp, [(sp[0] + ex) / 2, (sp[1] + ey) / 2 + 0.5, (sp[2] + ez) / 2], [ex, ey, ez]], [0.3, 0.22, 0.08], 5, bark);
+    if (!dead) {
+      B.blob(2.5, ['#1c3a30', '#4f8a5a'], [ex, ey + 0.6, ez], [1.3, 0.55, 1.3], 0.22, 1, seed + i, true);
+      B.add(mossStrands(5, 2.8, seed + i), ['#9ad870', '#3f7a46'], [ex, ey - 0.3, ez], [0, 0, 0], 1, true);
+    } else {
+      B.tube([[ex, ey, ez], [ex + Math.cos(a) * 1.2, ey + 1.2, ez + Math.sin(a) * 1.2], [ex + Math.cos(a) * 2, ey + 2.4, ez + Math.sin(a) * 2]], [0.1, 0.07, 0.03], 4, bark);
+    }
+  }
+  if (!dead) {
+    B.blob(3.2, ['#1c3a30', '#4f8a5a'], [top[0], h + 0.6, top[2]], [1.4, 0.55, 1.4], 0.22, 1, seed + 20, true);
+    B.add(mossStrands(8, 3.2, seed + 9), ['#9ad870', '#3f7a46'], [top[0], h - 0.2, top[2]], [0, 0, 0], 1, true);
+  }
+  // glowing shelf fungi
+  B.glowNext = 0.9;
+  for (let i = 0; i < 4; i++) {
+    const t = 0.15 + i * 0.16;
+    const p = pts[Math.round(t * 6)];
+    const a = hash2(seed, i + 30) * TAU;
+    B.cone(0.5, 0.28, 7, i % 2 ? ['#2affc0', '#b8fff0'] : ['#ff6ad8', '#ffd0f4'], [p[0] + Math.cos(a) * 0.8, p[1], p[2] + Math.sin(a) * 0.8], [0.0, 0, Math.PI / 2 - 1.2]);
+  }
+  B.glowNext = 0;
+  return B.build();
+}
+
+/** Luminous bloom (glowing bulb on a stem), tinted per instance. */
+export function glowBloom(h = 0.9): THREE.BufferGeometry {
+  const B = new Builder(91);
+  B.cyl(0.025, 0.04, h, 4, ['#1a4a3a', '#3a8a5a']);
+  B.cone(0.3, 0.1, 4, '#1f6a4a', [0.15, h * 0.3, 0], [0, 0, -1.0]);
+  B.cone(0.26, 0.1, 4, '#1f6a4a', [-0.13, h * 0.5, 0.05], [0, 0, 1.0]);
+  B.glowNext = 1.4;
+  B.sphere(0.17, 1, ['#ffffff', '#ffffff'], [0, h + 0.1, 0], [1, 1.2, 1], true);
+  B.glowNext = 0.8;
+  B.cone(0.2, 0.2, 5, ['#ffffff', '#ffffff'], [0, h - 0.12, 0], [Math.PI, 0, 0], true);
+  B.glowNext = 0;
+  return B.build();
+}
+
+/** Big luminous lily for swamp water: flat pad + glowing flower. */
+export function glowLily(): THREE.BufferGeometry {
+  const B = new Builder(92);
+  B.cyl(0.6, 0.6, 0.04, 9, ['#1f5a40', '#3a9a62']);
+  B.glowNext = 1.3;
+  for (let i = 0; i < 5; i++) B.cone(0.12, 0.38, 4, ['#ffffff', '#ffffff'], [Math.cos(i * 1.26) * 0.12, 0.04, Math.sin(i * 1.26) * 0.12], [Math.cos(i * 1.26) * 0.7, 0, Math.sin(i * 1.26) * 0.7], true);
+  B.glowNext = 0;
+  return B.build();
+}

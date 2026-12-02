@@ -171,8 +171,8 @@ export function createPickupModel(itemId: string): THREE.Object3D {
     }
     case 'ring': {
       const band = mesh(cachedGeo('ringTorus', () => new THREE.TorusGeometry(0.5, 0.11, 8, 20)), sm(itemId === 'lost_ring' ? '#b8b8c0' : '#e8c860', 0.25, 0.8), 0.26, 0.26, 0.26, 0, 0, 0);
-      band.rotation.x = Math.PI / 2 - 0.5; g.add(band);
-      g.add(mesh(cachedGeo('ringGem', () => new THREE.OctahedronGeometry(0.5)), glass(color, 1.0), 0.11, 0.14, 0.11, 0, 0.17, 0.08, false));
+      band.rotation.set(0.25, 0.5, 0); g.add(band);
+      g.add(mesh(cachedGeo('ringGem', () => new THREE.OctahedronGeometry(0.5)), glass(color, 1.0), 0.11, 0.14, 0.11, 0.0, 0.14, 0.03, false));
       glowSize = 0.8;
       break;
     }
