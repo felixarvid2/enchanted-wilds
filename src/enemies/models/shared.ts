@@ -180,7 +180,8 @@ export function mergeStatic(root: THREE.Object3D): void {
         m.updateMatrix();
         const g = m.geometry.clone();
         g.applyMatrix4(m.matrix);
-        if (bake) {
+        // Already-baked meshes (from an earlier merge pass) keep their vertex colours.
+        if (bake && !((m.material as THREE.Material & { vertexColors?: boolean }).vertexColors && g.getAttribute('color'))) {
           const col = (m.material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial).color;
           const n = g.getAttribute('position').count;
           const arr = new Float32Array(n * 3);
