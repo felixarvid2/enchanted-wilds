@@ -242,7 +242,7 @@ export function buildPlains(ctx: Ctx): void {
     trunkCollider(ctx, x, z, 1.4, 8);
   }
   // bushes
-  const bushes = [bush(211, ['#3f8a30', '#9ad84a']), bush(212, ['#4a9a38', '#e8d858'], 1.1)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 80, maxDist: 150 }));
+  const bushes = [bush(211, ['#3f8a30', '#9ad84a']), bush(212, ['#4a9a38', '#e8d858'], 1.1)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 50, maxDist: 150 }));
   sample(ctx, R.center[0], R.center[1], R.radius, 10, (x, z, h, rnd) => {
     if (rnd() < 0.4) return;
     const s = rr(rnd, 0.8, 1.5);
@@ -258,9 +258,9 @@ export function buildPlains(ctx: Ctx): void {
   }, { region: inPlains, solid: true });
 
   // sunflower + wheat fields (organic ellipses)
-  const sunflowers = new Scatter(sunflower(), mats.plant(), { cell: 70, maxDist: 110 });
-  const wheats = new Scatter(wheat(1.1), mats.plant(), { cell: 70, maxDist: 90 });
-  const wheats2 = new Scatter(wheat(0.75), mats.plant(), { cell: 70, maxDist: 90 });
+  const sunflowers = new Scatter(sunflower(), mats.plant(), { cell: 40, maxDist: 110 });
+  const wheats = new Scatter(wheat(1.1), mats.plant(), { cell: 40, maxDist: 90 });
+  const wheats2 = new Scatter(wheat(0.75), mats.plant(), { cell: 40, maxDist: 90 });
   const fields: [number, number, number, number, 's' | 'w'][] = [
     [-60, 100, 34, 22, 's'],
     [72, -28, 26, 20, 's'],
@@ -300,12 +300,12 @@ export function buildPlains(ctx: Ctx): void {
     }
   }
   // grass + wildflowers across the plains
-  const grass = new Scatter(grassTuft(0.62, ['#7aa830', '#e8d868']), mats.grass(), { cell: 60, maxDist: 60 });
-  const flowers = new Scatter(flower(0.5, 0.13), mats.plant(), { cell: 70, maxDist: 90 });
+  const grass = new Scatter(grassTuft(0.6, ['#3a7a1e', '#a8c83c']), mats.grass(), { cell: 32, maxDist: 60 });
+  const flowers = new Scatter(flower(0.5, 0.13), mats.plant(), { cell: 40, maxDist: 90 });
   const fcols = ['#ff6ab0', '#ffffff', '#9a7aff', '#ff8a4a', '#6ad0ff', '#ff4a4a'];
   sample(ctx, R.center[0], R.center[1], R.radius, 1.45, (x, z, h, rnd) => {
     const s = rr(rnd, 0.7, 1.5);
-    grass.add(x, h - 0.02, z, rnd() * TAU, s, s * rr(rnd, 0.7, 1.4), s, pick(rnd, ['#ffffff', '#fff0b0', '#e8f0a0', '#d0e890']));
+    grass.add(x, h - 0.02, z, rnd() * TAU, s, s * rr(rnd, 0.7, 1.4), s, pick(rnd, ['#ffffff', '#e8f0b0', '#d0e890', '#f0e090']));
     if (rnd() < 0.09 && fbm(x * 0.06, z * 0.06, 2) > -0.1) flowers.add(x + 0.3, h - 0.02, z, rnd() * TAU, rr(rnd, 0.8, 1.3), 1, 1, pick(rnd, fcols));
   }, { region: inPlains, path: 0.7 });
   // village flowerbeds

@@ -95,10 +95,10 @@ export function buildValley(ctx: Ctx): void {
     { region: inValley, solid: true, noWater: true }
   );
   // understory
-  const ferns = new Scatter(fern(['#2a7a8a', '#8ae8d8'], 7, 1.0), mats.plant(), { cell: 80, maxDist: 90 });
-  const grass = new Scatter(grassTuft(0.6, ['#2a5a7a', '#8ad8c8']), mats.grass(), { cell: 60, maxDist: 55 });
-  const flowers = new Scatter(flower(0.55, 0.15), mats.plant(), { cell: 70, maxDist: 85 });
-  const mush = new Scatter(mushroom(0.7, 0.45), mats.glow(), { cell: 90, maxDist: 120 });
+  const ferns = new Scatter(fern(['#2a7a8a', '#8ae8d8'], 7, 1.0), mats.plant(), { cell: 40, maxDist: 90 });
+  const grass = new Scatter(grassTuft(0.6, ['#2a5a7a', '#8ad8c8']), mats.grass(), { cell: 32, maxDist: 55 });
+  const flowers = new Scatter(flower(0.55, 0.15), mats.plant(), { cell: 40, maxDist: 85 });
+  const mush = new Scatter(mushroom(0.7, 0.45), mats.glow(), { cell: 50, maxDist: 120 });
   const rocks = [rock(51, ['#5a5888', '#9a98c8']), rock(52, ['#5a5888', '#a8a4d8'], 1.4, 0.8)].map((g) => new Scatter(g, mats.rock(), { cell: 90, maxDist: 200, cast: true }));
   sample(
     ctx,
@@ -162,8 +162,8 @@ export function buildValley(ctx: Ctx): void {
 
   // ------------------------------------------------------------------ water + falls
   createWater(ctx, { level: -1.6, cx: 270, cz: -10, half: 170, res: 512, shallow: '#78d8f0', deep: '#3a3ad8', foam: '#f4f0ff', glow: '#7a5aff', glowAmount: 0.18, maxDepth: 4, region: (x, z) => regionAt(x, z) === 'valley' });
-  const lilies = new Scatter(lilyPad(), mats.plant(), { cell: 100, maxDist: 90 });
-  const reedS = new Scatter(reeds(1.3), mats.plant(), { cell: 100, maxDist: 100 });
+  const lilies = new Scatter(lilyPad(), mats.plant(), { cell: 40, maxDist: 90 });
+  const reedS = new Scatter(reeds(1.3), mats.plant(), { cell: 40, maxDist: 100 });
   for (let i = 0; i < 1400; i++) {
     const x = R.center[0] + rr(rand, -150, 150);
     const z = R.center[1] + rr(rand, -120, 120);

@@ -471,7 +471,7 @@ export function buildCastle(ctx: Ctx): void {
       blooms.add(x, h, z, rnd() * TAU, rr(rnd, 0.8, 1.4), rr(rnd, 0.8, 1.4), rr(rnd, 0.8, 1.4), pick(rnd, ['#ff80e0', '#a8a0ff', '#80e8ff', '#ffe080']));
     }, { path: 0.9 });
     blooms.build(ctx);
-    const flowers = new Scatter(flower(0.5, 0.14), mats.plant(), { cell: 80, maxDist: 90 });
+    const flowers = new Scatter(flower(0.5, 0.14), mats.plant(), { cell: 40, maxDist: 90 });
     sample(ctx, gx, gz, 21, 1.1, (x, z, h, rnd) => {
       if (rnd() < 0.5) return;
       flowers.add(x, h, z, rnd() * TAU, rr(rnd, 0.8, 1.4), 1, 1, pick(rnd, ['#ff6ab0', '#ffffff', '#c08aff', '#ffd23a', '#ff8a8a']));
@@ -481,8 +481,8 @@ export function buildCastle(ctx: Ctx): void {
 
   // ------------------------------------------------------------------ plateau grass, flowers, rim scatter
   {
-    const grass = new Scatter(grassTuft(0.55, ['#4a7a52', '#b0dc88']), mats.grass(), { cell: 60, maxDist: 50 });
-    const fl = new Scatter(flower(0.45, 0.13), mats.plant(), { cell: 70, maxDist: 80 });
+    const grass = new Scatter(grassTuft(0.55, ['#4a7a52', '#b0dc88']), mats.grass(), { cell: 32, maxDist: 50 });
+    const fl = new Scatter(flower(0.45, 0.13), mats.plant(), { cell: 40, maxDist: 80 });
     sample(ctx, CX, CZ, 100, 1.9, (x, z, h, rnd) => {
       if (z > -176 || pathClearance(x, z) < 1.2) return;
       const s = rr(rnd, 0.7, 1.3);

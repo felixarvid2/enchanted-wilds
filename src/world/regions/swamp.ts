@@ -71,13 +71,13 @@ export function buildSwamp(ctx: Ctx): void {
   });
 
   // ------------------------------------------------------------------ plants
-  const blooms = new Scatter(glowBloom(), mats.glowPlant(), { cell: 80, maxDist: 140 });
-  const lilies = new Scatter(glowLily(), mats.glow(), { cell: 100, maxDist: 110 });
-  const reedS = new Scatter(reeds(1.6), mats.plant(), { cell: 90, maxDist: 100 });
-  const ferns = new Scatter(fern(['#1a4a3a', '#5ab890'], 7, 1.0), mats.plant(), { cell: 80, maxDist: 80 });
-  const grass = new Scatter(grassTuft(0.6, ['#1a3a2a', '#6aa850']), mats.grass(), { cell: 60, maxDist: 50 });
-  const mush = new Scatter(mushroom(0.7, 0.42), mats.glow(), { cell: 90, maxDist: 120 });
-  const mushBig = new Scatter(mushroom(1.5, 0.95), mats.glow(), { cell: 90, maxDist: 160 });
+  const blooms = new Scatter(glowBloom(), mats.glowPlant(), { cell: 50, maxDist: 140 });
+  const lilies = new Scatter(glowLily(), mats.glow(), { cell: 50, maxDist: 110 });
+  const reedS = new Scatter(reeds(1.6), mats.plant(), { cell: 40, maxDist: 100 });
+  const ferns = new Scatter(fern(['#1a4a3a', '#5ab890'], 7, 1.0), mats.plant(), { cell: 40, maxDist: 80 });
+  const grass = new Scatter(grassTuft(0.6, ['#1a3a2a', '#6aa850']), mats.grass(), { cell: 32, maxDist: 50 });
+  const mush = new Scatter(mushroom(0.7, 0.42), mats.glow(), { cell: 50, maxDist: 120 });
+  const mushBig = new Scatter(mushroom(1.5, 0.95), mats.glow(), { cell: 50, maxDist: 160 });
   const rocks = [rock(81, ['#3a463e', '#6a7a6e']), rock(82, ['#3a463e', '#7a8a72'], 1.3, 0.8)].map((g) => new Scatter(g, mats.rock(), { cell: 90, maxDist: 180, cast: true }));
   sample(
     ctx,

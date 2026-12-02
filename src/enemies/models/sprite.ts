@@ -8,8 +8,8 @@ export function createSpriteModel(color: string, core: string): Rig {
   const cryD = mat(new THREE.Color(color).multiplyScalar(0.7).getStyle(), { emissive: color, ei: 0.35, rough: 0.3 });
   const body = grp(root, 0, 0.8, 0);
   const coreM = mesh(G.oct(0.34, 0), cry, 0, 0, 0, body, 0.8, 1.5, 0.8);
-  mesh(G.sphere(0.16, 8, 6), glow(core), 0, 0, 0, body);
-  const halo = mesh(G.sphere(0.8, 12, 9), glow(color, 0.2, true), 0, 0, 0, body);
+  mesh(G.sphere(0.11, 8, 6), glow(core), 0, 0, 0, body);
+  const halo = mesh(G.sphere(0.62, 12, 9), glow(color, 0.1, true), 0, 0, 0, body);
   halo.userData.noTint = true;
   // pair of small face-like glints
   for (const s of [-1, 1]) mesh(G.sphere(0.05, 6, 5), glow('#ffffff'), s * 0.1, 0.1, 0.22, body, 1, 1.4, 0.6);

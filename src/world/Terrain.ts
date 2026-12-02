@@ -157,7 +157,7 @@ export function playableMask(x: number, z: number): number {
 function regionHeight(id: RegionId, x: number, z: number): number {
   switch (id) {
     case 'forest':
-      return 2.7 + fbm(x * 0.02, z * 0.02, 4) * 5 + fbm(x * 0.08, z * 0.08, 2) * 0.6;
+      return 3.6 + fbm(x * 0.02, z * 0.02, 4) * 4.2 + fbm(x * 0.08, z * 0.08, 2) * 0.6;
     case 'plains': {
       const rolling = fbm(x * 0.012 + 40, z * 0.012, 4) * 6;
       // flatten village plateau

@@ -108,7 +108,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     deathStyle: 'crumble', deathColor: '#9aa89a', hitColor: '#e8f0d0', barHeight: 3.5,
   },
   dragonfly: {
-    type: 'dragonfly', name: 'Giant Dragonfly', hp: 32, speed: 6.5, aggro: 24, leash: 46, xp: 16, scale: 1, radius: 0.55, height: 0.9, flying: true, hover: 2.4,
+    type: 'dragonfly', name: 'Giant Dragonfly', hp: 32, speed: 6.5, aggro: 24, leash: 46, xp: 16, scale: 1.35, radius: 0.55, height: 0.9, flying: true, hover: 2.4,
     behavior: 'dragonfly',
     attacks: [A({ id: 'dive', kind: 'dash', windPose: 'windup', strikePose: 'dive', windup: 0.75, active: 0.55, recover: 1.0, damage: 11, minRange: 3, maxRange: 20, dashSpeed: 15, radius: 1.0, knock: 6, cooldown: 3.2, tele: 1.4 })],
     deathStyle: 'fall', deathColor: '#8af2ff', hitColor: '#e8ffff', barHeight: 1.6,

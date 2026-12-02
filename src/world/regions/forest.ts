@@ -34,7 +34,7 @@ export function buildForest(ctx: Ctx): void {
   // ------------------------------------------------------------------ trees
   const canopyTints = ['#ffffff', '#ffffff', '#ffffff', '#f2ffb0', '#b8ffd0', '#ffe9a8', '#d6ffc8'];
   const giantGeos = [giantTree(1), giantTree(2, ['#2a7a45', '#7fe08a']), giantTree(3, ['#357a30', '#b8e050'])];
-  const giants = giantGeos.map((g) => new Scatter(g, mats.tree(), { cell: 100, maxDist: 360, cast: true }));
+  const giants = giantGeos.map((g) => new Scatter(g, mats.tree(), { cell: 100, maxDist: 290, cast: true }));
   sample(
     ctx,
     CX,
@@ -51,13 +51,13 @@ export function buildForest(ctx: Ctx): void {
     { region: inForest, solid: true }
   );
   const medGeos = [mediumTree(11), mediumTree(12, ['#3a8a3a', '#a8e060']), mediumTree(13, ['#2a6a42', '#6cc070']), mediumTree(14, ['#4a8a30', '#d8e060'])];
-  const meds = medGeos.map((g) => new Scatter(g, mats.treeSmall(), { cell: 90, maxDist: 240, cast: true }));
+  const meds = medGeos.map((g) => new Scatter(g, mats.treeSmall(), { cell: 70, maxDist: 190, cast: true }));
   sample(
     ctx,
     CX,
     CZ,
     R.radius,
-    7.5,
+    8.5,
     (x, z, h, rnd) => {
       const d = fbm(x * 0.03 + 9, z * 0.03 - 4, 3);
       if (d < -0.25 + rnd() * 0.25) return;
@@ -93,7 +93,7 @@ export function buildForest(ctx: Ctx): void {
   });
 
   // ------------------------------------------------------------------ understory
-  const bushGeos = [bush(41), bush(42, ['#2a7a45', '#6ccc80'], 1.1), bush(43, ['#3a7a2a', '#c0d850'], 0.8)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 80, maxDist: 150, cast: false }));
+  const bushGeos = [bush(41), bush(42, ['#2a7a45', '#6ccc80'], 1.1), bush(43, ['#3a7a2a', '#c0d850'], 0.8)].map((g) => new Scatter(g, mats.treeSmall(), { cell: 50, maxDist: 150, cast: false }));
   sample(
     ctx,
     CX,
@@ -107,8 +107,8 @@ export function buildForest(ctx: Ctx): void {
     },
     { region: inForest, solid: true }
   );
-  const ferns = new Scatter(fern(), mats.plant(), { cell: 70, maxDist: 90 });
-  const ferns2 = new Scatter(fern(['#2a6a3a', '#9ae070'], 6, 0.8), mats.plant(), { cell: 70, maxDist: 90 });
+  const ferns = new Scatter(fern(), mats.plant(), { cell: 40, maxDist: 90 });
+  const ferns2 = new Scatter(fern(['#2a6a3a', '#9ae070'], 6, 0.8), mats.plant(), { cell: 40, maxDist: 90 });
   sample(
     ctx,
     CX,
@@ -122,7 +122,7 @@ export function buildForest(ctx: Ctx): void {
     },
     { region: inForest, path: 1.0 }
   );
-  const grass = new Scatter(grassTuft(0.75), mats.grass(), { cell: 60, maxDist: 55 });
+  const grass = new Scatter(grassTuft(0.75), mats.grass(), { cell: 32, maxDist: 55 });
   sample(
     ctx,
     CX,
@@ -137,7 +137,7 @@ export function buildForest(ctx: Ctx): void {
     { region: inForest, path: 0.8, noWater: true }
   );
   // flowers: colour patches
-  const flowers = new Scatter(flower(), mats.plant(), { cell: 70, maxDist: 85 });
+  const flowers = new Scatter(flower(), mats.plant(), { cell: 40, maxDist: 85 });
   const fcols = ['#ff6ab0', '#ffd23a', '#ffffff', '#9a7aff', '#ff8a4a', '#6ad0ff'];
   sample(
     ctx,
@@ -154,8 +154,8 @@ export function buildForest(ctx: Ctx): void {
     { region: inForest, path: 0.6, noWater: true }
   );
   // glowing mushroom clusters
-  const mush = new Scatter(mushroom(), mats.glow(), { cell: 90, maxDist: 110 });
-  const mushBig = new Scatter(mushroom(1.1, 0.7), mats.glow(), { cell: 90, maxDist: 160 });
+  const mush = new Scatter(mushroom(), mats.glow(), { cell: 50, maxDist: 110 });
+  const mushBig = new Scatter(mushroom(1.1, 0.7), mats.glow(), { cell: 50, maxDist: 160 });
   const mcols = ['#6a9cff', '#b07aff', '#6affd8', '#ff8ad0'];
   sample(
     ctx,
@@ -209,9 +209,9 @@ export function buildForest(ctx: Ctx): void {
     maxDepth: 2.5,
     region: (x, z) => regionAt(x, z) === 'forest',
   });
-  const lilies = new Scatter(lilyPad(), mats.plant(), { cell: 100, maxDist: 90 });
+  const lilies = new Scatter(lilyPad(), mats.plant(), { cell: 40, maxDist: 90 });
   const stoneBank = new Scatter(rock(61, ['#6a6a60', '#a0a090'], 0.8, 0.8), mats.rock(), { cell: 100, maxDist: 110 });
-  const reedS = new Scatter(reeds(1.4), mats.plant(), { cell: 100, maxDist: 100 });
+  const reedS = new Scatter(reeds(1.4), mats.plant(), { cell: 40, maxDist: 100 });
   for (const st of STREAMS) {
     for (let i = 0; i < st.pts.length; i += 1) {
       const [x, z] = st.pts[i];

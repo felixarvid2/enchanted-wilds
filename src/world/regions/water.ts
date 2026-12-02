@@ -123,17 +123,17 @@ export function createWater(ctx: Ctx, o: WaterOpts): THREE.Mesh {
         float depthK = smoothstep(0.0, 2.2, d);
         vec3 col = mix(uShallow, uDeep, depthK);
         col += uGlow * uGlowAmt * (0.55 + 0.45 * n0);
-        col = mix(col, uSkyCol, fres * 0.55);
+        col = mix(col, uSkyCol, fres * 0.4);
         col += uSunCol * spec * 0.9;
         // caustic-ish light bands
         float caus = smoothstep(0.62, 0.9, vn(p * 1.8 + vec2(t * 0.2, -t * 0.15)) * vn(p * 2.4 - t * 0.12));
         col += caus * 0.08 * (1.0 - depthK);
         // shoreline foam
         float wob = fbm2(p * 1.4 + t * 0.12) * 0.28;
-        float foam = smoothstep(0.38, 0.02, d + wob - 0.12) * (0.55 + 0.45 * sin(t * 1.4 + d * 22.0 + wob * 8.0));
-        foam += smoothstep(0.9, 0.62, vn(p * 3.0 + t * 0.1)) * smoothstep(0.7, 0.25, d) * 0.12;
+        float foam = smoothstep(0.2, 0.03, d + wob * 0.5 - 0.08) * (0.6 + 0.4 * sin(t * 1.4 + d * 22.0 + wob * 8.0));
+        foam += smoothstep(0.9, 0.62, vn(p * 3.0 + t * 0.1)) * smoothstep(0.5, 0.2, d) * 0.08;
         col = mix(col, uFoam, clamp(foam, 0.0, 1.0));
-        float alpha = smoothstep(0.0, 0.22, d) * (0.62 + 0.3 * depthK) * uOpacity / 0.88 + foam * 0.35;
+        float alpha = smoothstep(0.0, 0.35, d) * (0.5 + 0.42 * depthK) * uOpacity / 0.88 + foam * 0.3;
         gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

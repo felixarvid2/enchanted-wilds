@@ -238,7 +238,7 @@ export function createPlayerModel(): CharacterModel {
   const eyeW = mat('#ffffff', 0.4);
   const iris = mat('#6a3a1c', 0.3);
   const dark = mat('#1d1418', 0.3);
-  const capeM = mat('#cd3723', 0.85, 0, { side: THREE.DoubleSide });
+  const capeM = mat('#cd3723', 0.85, 0, { side: THREE.DoubleSide, emissive: '#4a0e08', emissiveIntensity: 0.8 });
   const capeDark = mat('#8c1e14', 0.9, 0, { side: THREE.DoubleSide });
   const armorM = mat('#4a6ab0', 0.8);
   const trimM = mat('#d2a546', 0.4, 0.45);

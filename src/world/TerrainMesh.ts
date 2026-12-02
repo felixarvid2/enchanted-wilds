@@ -22,7 +22,7 @@ interface Palette {
 
 const PAL: Record<RegionId, Palette> = {
   forest: { a: '#2a7236', b: '#78c64c', c: '#4aa05a', dirt: '#8a6a45', rock: '#6e6a58', bed: '#6a5a3a' },
-  plains: { a: '#8cbe3f', b: '#e2cf5c', c: '#b8d04a', dirt: '#c9a566', rock: '#8f8672', bed: '#8a7a4a' },
+  plains: { a: '#4f9a2c', b: '#b6a82e', c: '#8ab832', dirt: '#b08850', rock: '#8f8672', bed: '#8a7a4a' },
   valley: { a: '#4c6a9c', b: '#9686e0', c: '#6fb4d8', dirt: '#8c84b8', rock: '#6a68a0', bed: '#2f3f78' },
   swamp: { a: '#27463a', b: '#527a4a', c: '#3f8a6a', dirt: '#4a4030', rock: '#4a5a4e', bed: '#1f3a30' },
   castle: { a: '#58875a', b: '#a6c47a', c: '#c780c8', dirt: '#9a8a78', rock: '#7a7088', bed: '#5a5a70' },
@@ -140,7 +140,7 @@ export function buildTerrainMesh(scene: THREE.Scene, physics: Physics, quality: 
             vec2 id = floor(g); vec2 f = fract(g);
             float mortar = step(0.07, f.x) * step(0.1, f.y);
             float v = th(id);
-            vec3 stone = mix(vec3(0.46, 0.42, 0.52), vec3(0.74, 0.68, 0.74), v);
+            vec3 stone = mix(vec3(0.34, 0.31, 0.4), vec3(0.58, 0.53, 0.6), v);
             stone *= mix(0.55, 1.0, mortar) * (0.9 + 0.15 * n3);
             diffuseColor.rgb = mix(diffuseColor.rgb, stone, cob);
           }
