@@ -7,7 +7,7 @@
 Explore five connected regions, fight goblins, wolves and crystal sprites, take on four multi-phase bosses<br>
 and lift the Hollow King's curse from the castle in the north.
 
-![Willowmere village in Sunflower Plains](docs/screenshots/village.png)
+![Willowmere village in Sunflower Plains](docs/screenshots/village.jpg)
 
 </div>
 
@@ -53,12 +53,12 @@ On touch devices an on-screen joystick and buttons are shown automatically.
 
 <table>
 <tr>
-<td><img src="docs/screenshots/forest.png" alt="The Emerald Forest"></td>
-<td><img src="docs/screenshots/valley.png" alt="Crystal Valley"></td>
+<td><img src="docs/screenshots/forest.jpg" alt="The Emerald Forest"></td>
+<td><img src="docs/screenshots/valley.jpg" alt="Crystal Valley"></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/swamp.png" alt="The Forgotten Swamp"></td>
-<td><img src="docs/screenshots/castle.png" alt="The Enchanted Castle"></td>
+<td><img src="docs/screenshots/swamp.jpg" alt="The Forgotten Swamp"></td>
+<td><img src="docs/screenshots/castle.jpg" alt="The Enchanted Castle"></td>
 </tr>
 </table>
 
@@ -79,8 +79,8 @@ On touch devices an on-screen joystick and buttons are shown automatically.
 
 <table>
 <tr>
-<td><img src="docs/screenshots/combat.png" alt="Combat"></td>
-<td><img src="docs/screenshots/inventory.png" alt="Inventory"></td>
+<td><img src="docs/screenshots/combat.jpg" alt="Combat"></td>
+<td><img src="docs/screenshots/inventory.jpg" alt="Inventory"></td>
 </tr>
 </table>
 

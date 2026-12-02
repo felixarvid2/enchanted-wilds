@@ -23,7 +23,7 @@ interface Palette {
 const PAL: Record<RegionId, Palette> = {
   forest: { a: '#2a7236', b: '#78c64c', c: '#4aa05a', dirt: '#8a6a45', rock: '#6e6a58', bed: '#6a5a3a' },
   plains: { a: '#4f9a2c', b: '#b6a82e', c: '#8ab832', dirt: '#b08850', rock: '#8f8672', bed: '#8a7a4a' },
-  valley: { a: '#4c6a9c', b: '#9686e0', c: '#6fb4d8', dirt: '#8c84b8', rock: '#6a68a0', bed: '#2f3f78' },
+  valley: { a: '#3a5688', b: '#7466c4', c: '#5a9cc4', dirt: '#8c84b8', rock: '#6a68a0', bed: '#2f3f78' },
   swamp: { a: '#27463a', b: '#527a4a', c: '#3f8a6a', dirt: '#4a4030', rock: '#4a5a4e', bed: '#1f3a30' },
   castle: { a: '#3f7048', b: '#82a860', c: '#b070c0', dirt: '#8a7468', rock: '#7a7088', bed: '#5a5a70' },
 };

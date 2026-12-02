@@ -126,8 +126,8 @@ export class Player implements PlayerTarget {
 
   /** Place the player (used on load / respawn). */
   teleport(x: number, z: number, yaw = this.yaw, y?: number): void {
-    this.position.set(x, y ?? this.physics.groundHeight(x, z, 999), z);
-    if (y === undefined) this.position.y = this.physics.groundHeight(x, z, this.position.y + 50);
+    // Land on the terrain (or a low platform such as a bridge), never on top of walls, roofs or pillars.
+    this.position.set(x, y ?? this.physics.groundHeight(x, z, this.physics.terrainHeight(x, z) + 0.5, this.radius), z);
     this.velocity.set(0, 0, 0);
     this.yaw = yaw;
     this.prevPos.copy(this.position);
