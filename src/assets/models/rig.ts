@@ -156,3 +156,9 @@ export function collectMaterials(root: THREE.Object3D): THREE.MeshStandardMateri
   });
   return [...set];
 }
+
+/** Set a mesh's rotation and return it (Object3D.add() returns the parent, so chaining .rotation on add() is a bug). */
+export function rotated<T extends THREE.Object3D>(o: T, x = 0, y = 0, z = 0): T {
+  o.rotation.set(x, y, z);
+  return o;
+}

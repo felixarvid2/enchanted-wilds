@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { boxGeo, cachedGeo, coneGeo, cylGeo, lowSphereGeo, mesh, sphereGeo } from './rig';
+import { boxGeo, cachedGeo, coneGeo, cylGeo, lowSphereGeo, mesh, sphereGeo, rotated } from './rig';
 
 /**
  * Weapon models. Origin = centre of the grip, blade along +Y, crossguard along X, flat of the blade facing +/-Z.
@@ -96,7 +96,7 @@ function sword(id: string): THREE.Group {
       const vine = std('vine', '#3f7a2a', 0.8);
       for (let i = 0; i < 6; i++) {
         const y = 0.3 + i * 0.16;
-        g.add(mesh(boxGeo(), vine, 0.2 - i * 0.012, 0.03, 0.05, 0, y, 0, false)).rotation.z = i % 2 ? 0.35 : -0.35;
+        g.add(rotated(mesh(boxGeo(), vine, 0.2 - i * 0.012, 0.03, 0.05, 0, y, 0, false), 0, 0, i % 2 ? 0.35 : -0.35));
       }
       for (let i = 0; i < 9; i++) {
         const side = i % 2 ? 1 : -1;
@@ -105,8 +105,7 @@ function sword(id: string): THREE.Group {
         t.rotation.z = -side * 1.3;
         g.add(t);
       }
-      g.add(mesh(coneGeo(), thorn, 0.05, 0.16, 0.05, 0, 0.05, 0.0)).position.y = -0.18;
-      (g.children[g.children.length - 1] as THREE.Mesh).rotation.x = Math.PI;
+      g.add(rotated(mesh(coneGeo(), thorn, 0.05, 0.16, 0.05, 0, -0.18, 0.0), Math.PI, 0, 0));
       break;
     }
     case 'crystal_blade': {

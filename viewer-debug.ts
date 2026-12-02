@@ -8,6 +8,7 @@ import { createHeroAdventurerModel } from './src/assets/generated/hero';
 import { createGlowingSwordModel } from './src/assets/generated/sword';
 import { createTreasureChestModel } from './src/assets/generated/treasure_chest';
 import { createVillagerModel } from './src/assets/generated/villager';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ITEMS } from './src/items/ItemDB';
 
 const W = 1600, H = 900;
@@ -23,6 +24,7 @@ scene.add(new THREE.HemisphereLight('#bcd8ff', '#6a8a4a', 1.1));
 const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.position.set(3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 20 }); scene.add(sun);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 32), new THREE.MeshStandardMaterial({ color: '#7fb05a', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const pm = new THREE.PMREMGenerator(renderer); const envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
 const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
 function pose(action: string, t = 0.5, speed = 0, time = 0, vy = 0) { return { action, actionT: t, speed, time, grounded: true, vy } as any; }
@@ -51,7 +53,7 @@ function build(item: any): { obj: THREE.Object3D; target: number; dist: number }
   const rows = Math.ceil(items.length / cols); const cw = Math.floor(W / cols), ch = Math.floor(H / rows);
   renderer.setScissorTest(true); renderer.setClearColor('#9fc4e8'); renderer.clear();
   items.forEach((it, i) => {
-    const { obj, target, dist } = build(it); scene.add(obj);
+    const { obj, target, dist } = build(it); scene.add(obj); scene.environment = it.kind === 'gen' ? envTex : null;
     const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
     renderer.setViewport(x, y, cw, ch); renderer.setScissor(x, y, cw, ch);
     cam.aspect = cw / ch; cam.updateProjectionMatrix();

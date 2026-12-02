@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CharacterModel, CharacterPose } from './types';
 import type { NpcDef } from '../../world/WorldData';
-import { boxGeo, cachedGeo, coneGeo, createRig, cylGeo, ease, latheMesh, limb, mat, mesh, sphereGeo } from './rig';
+import { boxGeo, cachedGeo, coneGeo, createRig, cylGeo, ease, latheMesh, limb, mat, mesh, sphereGeo, rotated } from './rig';
 
 /**
  * Villager family (Willowmere & friends): same joint hierarchy as the hero (rig.ts), long robes,
@@ -30,8 +30,9 @@ export function createNpcModel(look: NpcDef['look']): CharacterModel {
 
   // ---- body: robe (hips -> hem), upper torso, sash
   rig.hips.add(latheMesh('npc_skirt', [[0.001, 0.12], [0.17, 0.12], [0.2, 0.0], [0.27, -0.35], [0.36, -0.7], [0.42, -0.9], [0.001, -0.9]], robeM, 0.82, 18));
-  rig.hips.add(mesh(cylGeo(), robeDark, 0.86, 0.035, 0.7, 0, -0.88, 0, false));
-  rig.hips.add(mesh(cylGeo(), accentM, 0.86, 0.02, 0.7, 0, -0.84, 0, false));
+  const hem = mesh(cachedGeo('npcHem', () => new THREE.TorusGeometry(0.5, 0.03, 6, 28)), accentM, 0.84, 0.84, 0.69, 0, -0.87, 0, false);
+  hem.rotation.x = Math.PI / 2;
+  rig.hips.add(hem);
   rig.chest.add(latheMesh('npc_upper', [[0.001, -0.2], [0.17, -0.2], [0.2, -0.1], [0.215, 0.02], [0.2, 0.13], [0.12, 0.2], [0.001, 0.22]], robeM, 0.7, 16));
   const sash = mesh(cylGeo(), accentM, 0.37, 0.07, 0.27, 0, 0.0, 0);
   rig.spine.add(sash); sash.position.y = 0.03;
@@ -82,14 +83,14 @@ export function createNpcModel(look: NpcDef['look']): CharacterModel {
 
   // ---- hats
   if (hood) {
-    const capGeo = cachedGeo('hoodCap', () => new THREE.SphereGeometry(0.5, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.66));
-    const h = new THREE.Mesh(capGeo, robeM); h.scale.set(0.5, 0.5, 0.52); h.position.set(0, 0.03, -0.035); h.rotation.x = -0.35; h.castShadow = true;
+    const capGeo = cachedGeo('hoodCap', () => new THREE.SphereGeometry(0.5, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.6));
+    const h = new THREE.Mesh(capGeo, robeM); h.scale.set(0.5, 0.5, 0.52); h.position.set(0, 0.03, -0.035); h.rotation.x = -0.62; h.castShadow = true;
     (h.material as THREE.Material).side = THREE.DoubleSide;
     rig.head.add(h);
     const tip = mesh(coneGeo(), robeM, 0.18, 0.28, 0.18, 0, 0.2, -0.2);
     tip.rotation.x = -1.0;
     rig.head.add(tip);
-    rig.head.add(mesh(cachedGeo('hoodTrim', () => new THREE.TorusGeometry(0.5, 0.035, 6, 20, Math.PI * 1.3)), accentM, 0.38, 0.38, 0.3, 0, 0.07, 0.1, false)).rotation.set(0.2, 0, Math.PI * 0.85);
+    rig.head.add(rotated(mesh(cachedGeo('hoodTrim', () => new THREE.TorusGeometry(0.5, 0.035, 6, 20, Math.PI * 1.3)), accentM, 0.38, 0.38, 0.3, 0, 0.07, 0.1, false), 0.2, 0, Math.PI * 0.85));
   } else if (look.hat === 'wide') {
     const straw = mat('#d8b868', 0.9);
     rig.head.add(mesh(cylGeo(), straw, 0.78, 0.03, 0.78, 0, 0.17, 0));
@@ -100,7 +101,7 @@ export function createNpcModel(look: NpcDef['look']): CharacterModel {
     const b = mesh(sphereGeo(), hairM, 0.26, 0.24, 0.16, 0, -0.14, 0.1);
     rig.head.add(b);
     rig.head.add(mesh(sphereGeo(), hairM, 0.14, 0.05, 0.05, 0, -0.06, 0.19, false));
-    rig.head.add(mesh(coneGeo(), hairM, 0.16, 0.18, 0.1, 0, -0.27, 0.12)).rotation.x = Math.PI;
+    rig.head.add(rotated(mesh(coneGeo(), hairM, 0.16, 0.18, 0.1, 0, -0.27, 0.12), Math.PI, 0, 0));
   }
   if (look.apron) {
     rig.chest.add(mesh(boxGeo(), leather, 0.3, 0.46, 0.03, 0, -0.1, 0.15));
