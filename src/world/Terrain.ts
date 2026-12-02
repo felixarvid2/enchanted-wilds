@@ -40,6 +40,12 @@ const EXTRA_TRAILS: { from: [number, number]; to: [number, number]; width: numbe
   { from: [-300, -10], to: [-345, -10], width: 14 },
 ];
 
+/** North-south rock ridges across the valley and swamp that seal the boss arenas; only the door gap is open. */
+export const RIDGES = [
+  { x: 330, gapZ: -10, gapHalf: 8 },
+  { x: -332, gapZ: -10, gapHalf: 8 },
+];
+
 /**
  * Flattened zones (boss arenas, camps, village, castle...). Height blends to `h`
  * (or the natural height at the centre, raised to at least `minH` so it stays above water).
@@ -182,6 +188,15 @@ export function terrainHeight(x: number, z: number): number {
     if (zn.t === undefined) zn.t = zn.h ?? Math.max(baseHeight(zn.x, zn.z), zn.minH ?? -Infinity);
     const k = 1 - smoothstep(zn.r, zn.r + zn.blend, d);
     h += (zn.t - h) * k;
+  }
+  // Rock ridges sealing the boss approaches (gap = door opening).
+  for (const rd of RIDGES) {
+    const k = 1 - smoothstep(2.5, 7.5, Math.abs(x - rd.x));
+    if (k > 0 && Math.abs(z - rd.gapZ) < 160) {
+      const gap = 1 - smoothstep(rd.gapHalf, rd.gapHalf + 6, Math.abs(z - rd.gapZ));
+      const edge = 1 - smoothstep(110, 150, Math.abs(z - rd.gapZ));
+      h += k * (1 - gap) * (20 + fbm(x * 0.08, z * 0.08, 2) * 6 + 6 * Math.sin(z * 0.11 + rd.x)) * (0.5 + 0.5 * edge) + 0;
+    }
   }
   // Forest streams carve shallow riverbeds (water plane sits at 0.6).
   for (const st of STREAMS) {
