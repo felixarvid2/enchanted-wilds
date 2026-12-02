@@ -16,6 +16,9 @@ import { Environment } from './Environment';
 import { CHESTS, DOORS, LOCATIONS, NPCS, PICKUPS, SWITCHES } from './WorldData';
 import { ChestEntity, DoorEntity, NpcEntity, PickupEntity, SwitchEntity, type WorldInteractable } from './Interactables';
 
+/** Visibility distance per interactable kind (metres). */
+const CULL_DIST: Record<string, number> = { npc: 90, chest: 70, pickup: 60, switch: 140, door: 260, shrine: 140, sign: 60, portal: 140 };
+
 /** Owns static world content: physics, terrain, region scenery and interactive objects. */
 export class World {
   readonly physics: Physics;
@@ -96,8 +99,25 @@ export class World {
       }
     }
     for (const it of this.interactables) {
-      // Only update things reasonably near the player (cheap culling)
-      if (Math.abs(it.position.x - playerPos.x) > 120 || Math.abs(it.position.z - playerPos.z) > 120) continue;
+      // Distance culling: hide far objects entirely (draw calls) and only let near ones cast shadows.
+      const d = Math.hypot(it.position.x - playerPos.x, it.position.z - playerPos.z);
+      const root = it instanceof PickupEntity ? it.model : it.model.root;
+      const show = d < CULL_DIST[it.kind];
+      if (!show) {
+        root.visible = false;
+        continue;
+      }
+      if (!(it instanceof PickupEntity)) root.visible = true;
+      const shadows = d < 40;
+      if (root.userData.__shadows !== shadows) {
+        root.userData.__shadows = shadows;
+        root.traverse((o) => {
+          if ((o as THREE.Mesh).isMesh) {
+            if (o.userData.__cast === undefined) o.userData.__cast = o.castShadow;
+            o.castShadow = shadows && !!o.userData.__cast;
+          }
+        });
+      }
       it.update(time, dt, playerPos);
     }
     for (const r of this.regions) r.update?.(time, dt, playerPos);
