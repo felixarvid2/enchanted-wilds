@@ -170,10 +170,15 @@ export class QuestSystem {
     const q = QUESTS[id];
     const p = state.data.quests[id];
     if (!q || !p || p.status !== 'active') return;
-    for (const f of q.stepFlags?.[p.step] ?? []) setFlag(f);
+    // Move to the next step BEFORE setting step flags: setFlag re-enters evaluate() through the
+    // 'flag:set' event, and a nested evaluate must see the new step (otherwise a step is skipped).
+    const flags = q.stepFlags?.[p.step] ?? [];
     p.step++;
     p.count = 0;
-    if (p.step >= q.steps.length) {
+    const done = p.step >= q.steps.length;
+    if (done) p.status = 'completed';
+    for (const f of flags) setFlag(f);
+    if (done) {
       this.complete(id);
     } else {
       bus.emit('quest:updated', { questId: id });

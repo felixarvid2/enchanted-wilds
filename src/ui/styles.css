@@ -383,12 +383,12 @@ kbd.wide { padding-left: .8em; padding-right: .8em; }
 .card, .stats, .det-stats { background: rgba(7, 12, 38, .55); border: 1px solid rgba(232, 185, 74, .25); border-radius: .7em; }
 
 /* gem-framed item icon */
-.ficon { display: block; position: relative; overflow: hidden; width: 100%; aspect-ratio: 1; padding: 12%; border-radius: .6em; border: .14em solid color-mix(in srgb, var(--tint) 55%, #c8902c);
+.ficon { display: block; position: relative; overflow: hidden; width: 100%; aspect-ratio: 1; border-radius: .6em; border: .14em solid color-mix(in srgb, var(--tint) 55%, #c8902c);
   background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--tint) 30%, #26377c) 0%, #111946 78%); box-shadow: inset 0 0 .7em rgba(0, 0, 0, .55), 0 .15em .35em rgba(0, 0, 0, .4); }
-.ficon svg { position: absolute; inset: 11%; width: 78%; height: 78%; }
+#ui-root .ficon svg { position: absolute; left: 11%; top: 11%; width: 78%; height: 78%; }
 .ficon::after { content: ''; position: absolute; left: -10%; top: -30%; width: 120%; height: 55%; border-radius: 50%; background: linear-gradient(rgba(255, 255, 255, .13), transparent); pointer-events: none; }
 .ficon.lg { width: 4.8em; flex: none; }
-.ficon.xs { display: inline-block; width: 1.9em; height: 1.9em; aspect-ratio: auto; padding: 8%; vertical-align: -.5em; border-width: .1em; }
+.ficon.xs { display: inline-block; width: 1.9em; height: 1.9em; aspect-ratio: auto; vertical-align: -.5em; border-width: .1em; }
 
 /* inventory */
 .inv { display: grid; grid-template-columns: 17em minmax(0, 1fr) 19em; gap: 1.1em; width: 100%; min-height: 0; flex: 1; }
